@@ -27,7 +27,7 @@ uv run --locked --extra gui --group build python scripts/build.py
 ```
 
 The build verifies the executable outside the checkout before producing an
-archive and SHA256 checksum in `dist/`. GitHub Actions builds Linux x64, Windows
+archive and SHA256 checksum in `dist/`. GitHub Actions builds GNU/Linux x64, Windows
 x64 and macOS Intel/Apple Silicon artifacts. End users extract the appropriate
 archive and run `Trackfolio` or `Trackfolio.exe`; Python and uv are not needed.
 
@@ -47,9 +47,9 @@ The GUI uses Fusion, a palette, packaged fonts and icons, and custom window cont
 | macOS | macOS 13+, Intel x86-64 or Apple Silicon ARM64 |
 | GNU/Linux | x86-64, glibc 2.34+, X11 or Wayland desktop and required graphical libraries |
 
-These are source GUI baselines. The Linux onefile build from Ubuntu 24.04 requires glibc 2.39 or newer; a local build may require newer libraries. See [standalone build limits](docs/standalone-build.md#platform-boundaries).
+These are source GUI baselines. The GNU/Linux onefile build from Ubuntu 24.04 requires glibc 2.39 or newer; a local build may require newer libraries. See [standalone build limits](docs/standalone-build.md#platform-boundaries).
 
-A compatible wheel does not prove that the GUI works on every desktop. Completed and pending checks are recorded in [VALIDATION.md](VALIDATION.md). Alpine/musl, Windows ARM64 and Linux ARM64 are outside this initial matrix.
+A compatible wheel does not prove that the GUI works on every desktop. Completed and pending checks are recorded in [VALIDATION.md](VALIDATION.md). Alpine/musl, Windows ARM64 and GNU/Linux ARM64 are outside this initial matrix.
 
 See the [portable environment](docs/environment.md), [architecture](docs/architecture.md), [contribution guide](CONTRIBUTING.md) and [original plan](PLAN.md).
 
@@ -62,7 +62,7 @@ git clone https://github.com/Evilchuck666/Trackfolio.git
 cd Trackfolio
 ```
 
-**Linux and macOS:**
+**GNU/Linux and macOS:**
 
 ```sh
 bash setup.sh
@@ -100,7 +100,7 @@ bash setup.sh --run-uv run --locked --extra gui pytest
 
 `--run-uv` runs a command with compatible uv without repeating setup. On Windows, replace `bash setup.sh` with `powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1`. If uv is already in `PATH`, direct `uv run ...` commands still work.
 
-The GUI check opens the product window with a temporary database and verifies its fields and artwork. On Linux, choose X11 with `--platform xcb` or Wayland with `--platform wayland`. On a machine without a desktop, use `--platform offscreen`; that check does not validate an actual desktop. The VS Code task **Trackfolio: run headless GUI tests** runs the suite with that backend.
+The GUI check opens the product window with a temporary database and verifies its fields and artwork. On GNU/Linux, choose X11 with `--platform xcb` or Wayland with `--platform wayland`. On a machine without a desktop, use `--platform offscreen`; that check does not validate an actual desktop. The VS Code task **Trackfolio: run headless GUI tests** runs the suite with that backend.
 
 To check only the core:
 
@@ -130,7 +130,7 @@ To open a specific database, add `--database "path/to/catalog.tfo"`. The sample 
 
 Without `--database`, the last opened catalog is restored if it is still available. To start without restoring it, use `--no-restore`. Open another database with **Open catalog…** and reload its records with **Refresh**. Select a song to view its details; text can be copied and lyrics are displayed as plain text.
 
-New catalogs default to `database.tfo` in the user's data folder: on Linux, usually `~/.local/share/Trackfolio/database.tfo` (respecting `XDG_DATA_HOME`); macOS and Windows use the equivalent location through `platformdirs`. The last opened catalog does not change this destination. For development, add `--dev-root "/path/to/project"`: the destination becomes `<project>/data/database.tfo`. VS Code GUI launchers and tasks include this argument; the empty launch also uses `--no-restore`. **Choose folder…** starts in the user's home folder.
+New catalogs default to `database.tfo` in the user's data folder: on GNU/Linux, usually `~/.local/share/Trackfolio/database.tfo` (respecting `XDG_DATA_HOME`); macOS and Windows use the equivalent location through `platformdirs`. The last opened catalog does not change this destination. For development, add `--dev-root "/path/to/project"`: the destination becomes `<project>/data/database.tfo`. VS Code GUI launchers and tasks include this argument; the empty launch also uses `--no-restore`. **Choose folder…** starts in the user's home folder.
 
 Browsing opens SQLite read-only; importing and saving edits use separate writers. Browsing and editing do not require access to the original FLAC/MP3: artwork is also stored in the catalog. Fonts, icons and styles are packaged and loaded without downloads during use.
 
@@ -207,7 +207,7 @@ To write all saved tags for every song, click **Write tags for the entire catalo
 
 The dialog contains the list, progress output and **Close** and **Write tags** buttons. An empty saved value removes the corresponding tag. Multiple selection preserves each song's individual values. Audio, other picture types and tags unrelated to modified fields are preserved.
 
-`.jpg`, `.jpeg` and `.png` files are searched for next to each song. A single image is used automatically; multiple images prompt once per folder, with a preview and an option to keep the current cover. The chosen image replaces the front cover, even without text changes. With no images, the existing cover or its absence is preserved. Cancelling the selector cancels the attempt before publication. See the [artwork rules](docs/tag-writing.md#embedding-artwork).
+`.jpg`, `.jpeg` and `.png` files are searched for next to each song. A single image is used automatically; multiple images prompt once per folder, with a preview and an option to keep the current cover. The chosen image replaces the front cover, even without text changes. With no images, the existing cover or its absence is preserved. Canceling the selector cancels the attempt before publication. See the [artwork rules](docs/tag-writing.md#embedding-artwork).
 
 If `album.nfo` exists in the audio folder, its album data and the titles of target songs already present in its XML list are updated once per folder, preserving unrelated information. It is checked even if the audio is already up to date; absence does not create it or cause an error. NFO issues appear in the report and preserve batch backups. See [NFO update rules and limits](docs/tag-writing.md#optional-albumnfo-updates).
 
