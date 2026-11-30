@@ -47,7 +47,7 @@ After all four targets pass, the publication job checks that the version matches
 run, and verifies their checksums. It creates `v<version>` on the tested commit
 and publishes a release with the four archives, `SHA256SUMS.txt` and generated
 release notes. Only that job receives `contents: write`. Manual runs are not
-automatically cancelled by subsequent pushes. Publication from other branches
+automatically canceled by subsequent pushes. Publication from other branches
 is skipped. Existing releases are never overwritten; a failed publication that
 already created a tag must be inspected before retrying.
 

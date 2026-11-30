@@ -165,7 +165,7 @@ def test_writer_reports_commits_without_fetching_detail_and_clears_removed_metad
         assert all("artworks.data" not in statement for statement in statements)
     finally:
         target.close()
-    # The confirmed catalogue must never be discarded, even if the caller errs.
+    # The confirmed catalog must never be discarded, even if the caller errs.
     target.discard()
     assert destination.exists()
     monkeypatch.undo()

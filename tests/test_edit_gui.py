@@ -318,7 +318,7 @@ def test_native_edit_save_and_cancel_actions_emit_intentions(window, qt_app):
     values = load_detail(window)
     edited = QSignalSpy(window.edit_requested)
     saved = QSignalSpy(window.save_requested)
-    cancelled = QSignalSpy(window.cancel_edit_requested)
+    canceled = QSignalSpy(window.cancel_edit_requested)
     window.activateWindow()
     window.fields["title"].setFocus()
     qt_app.processEvents()
@@ -331,7 +331,7 @@ def test_native_edit_save_and_cancel_actions_emit_intentions(window, qt_app):
     QTest.keyClick(window.fields["title"], Qt.Key.Key_S, Qt.KeyboardModifier.ControlModifier)
     assert saved.count() == 1
     QTest.keyClick(window.fields["title"], Qt.Key.Key_Escape)
-    assert cancelled.count() == 1
+    assert canceled.count() == 1
 
 
 def test_suggestions_request_has_field_and_query(window):

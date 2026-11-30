@@ -54,7 +54,7 @@ class SessionFactory:
 
 
 def test_confirmed_edit_survives_cleanup_failure(tmp_path):
-    path = tmp_path / "catalogue.tfo"
+    path = tmp_path / "catalog.tfo"
     session = FailingCleanupSession(path)
     factory = SessionFactory(session)
     original = EditableTrack(1, 2, EditableValues(title="Original"), "snapshot token")
@@ -73,7 +73,7 @@ def test_confirmed_edit_survives_cleanup_failure(tmp_path):
 
 
 def test_edit_conflict_survives_cleanup_failure(tmp_path):
-    path = tmp_path / "catalogue.tfo"
+    path = tmp_path / "catalog.tfo"
     original_error = CatalogEditConflict("The record changed")
     session = FailingCleanupSession(path, apply_error=original_error)
     factory = SessionFactory(session)

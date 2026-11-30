@@ -240,7 +240,7 @@ class ImportProgressDialog(QDialog):
         self.setWindowIcon(icon("import"))
         self.setMinimumWidth(580)
         self._active = True
-        self._cancelling = False
+        self._canceling = False
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(16)
@@ -255,7 +255,7 @@ class ImportProgressDialog(QDialog):
         layout.addWidget(self.current_label)
         self.counts_label = _label("Found: 0", self)
         layout.addWidget(self.counts_label)
-        self.note_label = _label("Cancelling preserves songs that have already been saved.", self)
+        self.note_label = _label("Canceling preserves songs that have already been saved.", self)
         layout.addWidget(self.note_label)
         self.error_label = _label("", self, name="ErrorMessage")
         self.error_label.hide()
@@ -279,7 +279,7 @@ class ImportProgressDialog(QDialog):
     def set_progress(self, progress: ImportProgress) -> None:
         if not self._active:
             return
-        if not self._cancelling:
+        if not self._canceling:
             self.phase_label.setText(
                 {
                     "preparing": "Preparing import…",
@@ -300,21 +300,21 @@ class ImportProgressDialog(QDialog):
             f"Updated: {progress.updated} · Failed: {progress.failed}"
         )
 
-    def set_cancelling(self) -> None:
+    def set_canceling(self) -> None:
         if not self._active:
             return
-        self._cancelling = True
-        self.phase_label.setText("Cancelling…")
+        self._canceling = True
+        self.phase_label.setText("Canceling…")
         self.note_label.setText("Waiting for the current file to finish and the catalog to close.")
-        self.action_button.setText("Cancelling…")
+        self.action_button.setText("Canceling…")
         self.action_button.setEnabled(False)
 
     def set_report(self, report: ImportReport) -> None:
         self._active = False
-        self._cancelling = False
+        self._canceling = False
         title = {
             "completed": "Import complete",
-            "cancelled": "Import cancelled",
+            "canceled": "Import canceled",
             "failed": "Could not complete the import",
         }[report.state]
         if report.state == "completed" and report.issues:
@@ -370,8 +370,8 @@ class ImportProgressDialog(QDialog):
             self.accept()
 
     def _request_cancel(self) -> None:
-        if self._active and not self._cancelling:
-            self.set_cancelling()
+        if self._active and not self._canceling:
+            self.set_canceling()
             self.cancel_requested.emit()
 
     def accept(self) -> None:

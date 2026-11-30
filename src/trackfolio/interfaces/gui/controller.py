@@ -120,7 +120,7 @@ class _ImportTask(QRunnable):
         try:
             self.result = self.importer.execute(
                 self.request,
-                is_cancelled=self.cancellation.is_set,
+                is_canceled=self.cancellation.is_set,
                 on_progress=self._progress,
             )
         except Exception:
@@ -525,7 +525,7 @@ class CatalogController(QObject):
                 lambda: service.discover_covers(
                     dialog.database_path,
                     dialog.file_ids,
-                    is_cancelled=self._tag_cancel.is_set,
+                    is_canceled=self._tag_cancel.is_set,
                     on_progress=lambda progress: self.tag_progress.emit(token, progress),
                 ),
                 "tag_covers",
@@ -540,7 +540,7 @@ class CatalogController(QObject):
 
     def _cancel_cover_attempt(self) -> None:
         self._tag_running = False
-        report = TagWriteReport(uuid4().hex, (), cancelled=True)
+        report = TagWriteReport(uuid4().hex, (), canceled=True)
         if self._tag_dialog is not None:
             self._tag_dialog.set_report(report, offer_report=False)
         self.tag_write_finished.emit(report)
@@ -560,7 +560,7 @@ class CatalogController(QObject):
             lambda: service.execute(
                 dialog.database_path,
                 dialog.file_ids,
-                is_cancelled=self._tag_cancel.is_set,
+                is_canceled=self._tag_cancel.is_set,
                 on_progress=lambda progress: self.tag_progress.emit(token, progress),
                 cover_discovery=discovery,
                 cover_choices=choices,
@@ -951,7 +951,7 @@ class CatalogController(QObject):
         request = self._pending_import
         if self._cancellation.is_set():
             self._finish_import(
-                ImportReport(request.database_path, "cancelled", 0, None, 0, 0, 0, ())
+                ImportReport(request.database_path, "canceled", 0, None, 0, 0, 0, ())
             )
             return
         assert self._importer is not None
@@ -968,8 +968,8 @@ class CatalogController(QObject):
             return
         self._cancellation.set()
         if self._progress_dialog is not None:
-            self._progress_dialog.set_cancelling()
-        self.window.set_status("Cancelling import…")
+            self._progress_dialog.set_canceling()
+        self.window.set_status("Canceling import…")
 
     @Slot(int, object)
     def _import_progress(self, identifier: int, progress: ImportProgress) -> None:

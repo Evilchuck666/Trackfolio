@@ -9,8 +9,8 @@ from trackfolio.infrastructure import audio_scan
 from trackfolio.infrastructure.audio_scan import FileSystemAudioScanner
 
 
-def scan(root, is_cancelled=lambda: False, on_discovered=lambda _: None):
-    return FileSystemAudioScanner().scan(root, is_cancelled, on_discovered)
+def scan(root, is_canceled=lambda: False, on_discovered=lambda _: None):
+    return FileSystemAudioScanner().scan(root, is_canceled, on_discovered)
 
 
 def test_recursive_candidates_are_sorted_and_ignore_other_files_and_links(tmp_path):
@@ -75,7 +75,7 @@ def test_subdirectory_failure_is_an_issue_but_root_failure_is_fatal(tmp_path, mo
         scan(tmp_path)
 
 
-def test_cancelled_discovery_returns_partial_candidates_with_unknown_total(tmp_path):
+def test_canceled_discovery_returns_partial_candidates_with_unknown_total(tmp_path):
     for name in ("a.flac", "b.mp3", "c.mp3"):
         (tmp_path / name).touch()
     discovered = []

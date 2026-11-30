@@ -24,7 +24,7 @@ from trackfolio.application.catalog import (
 from trackfolio.application.write_tags import (
     TagJournalError,
     TagPublishedError,
-    TagWriteCancelled,
+    TagWriteCanceled,
     TagWriteConflict,
     TagWriteError,
     WriteTarget,
@@ -319,7 +319,7 @@ def _copy_metadata(source: Path, target: Path) -> None:
 def _copy(
     source: Path,
     target: Path,
-    cancelled: Callable[[], bool],
+    canceled: Callable[[], bool],
     created: Callable[[os.stat_result], None] | None = None,
 ) -> None:
     with source.open("rb") as incoming, target.open("xb") as outgoing:
@@ -327,8 +327,8 @@ def _copy(
         if created is not None:
             created(owned)
         while chunk := incoming.read(1024 * 1024):
-            if cancelled():
-                raise TagWriteCancelled("Copy cancelled; original preserved.")
+            if canceled():
+                raise TagWriteCanceled("Copy canceled; original preserved.")
             outgoing.write(chunk)
         outgoing.flush()
         os.fsync(outgoing.fileno())
@@ -584,7 +584,7 @@ class FileTagJournal:
         self.data["report"] = asdict(report)
         self.data["closed"] = (
             not report.fatal_error
-            and not report.cancelled
+            and not report.canceled
             and all(item.state in ("confirmed", "unchanged", "excluded") for item in report.results)
             and all(item.state in ("updated", "unchanged", "absent") for item in report.nfo_results)
         )
@@ -670,7 +670,7 @@ class FileTagAccess:
                     str(path),
                 )
 
-    def fingerprint(self, path: Path, cancelled: Callable[[], bool]) -> FileFingerprint:
+    def fingerprint(self, path: Path, canceled: Callable[[], bool]) -> FileFingerprint:
         before = path.stat(follow_symlinks=False)
         if not stat.S_ISREG(before.st_mode):
             raise TagWriteConflict("The file is no longer a regular file.")
@@ -680,8 +680,8 @@ class FileTagAccess:
             if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino):
                 raise TagWriteConflict("The file was replaced while opening it.")
             while chunk := stream.read(1024 * 1024):
-                if cancelled():
-                    raise TagWriteCancelled("Read cancelled.")
+                if canceled():
+                    raise TagWriteCanceled("Read canceled.")
                 digest.update(chunk)
         after = path.stat(follow_symlinks=False)
         if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
@@ -695,10 +695,10 @@ class FileTagAccess:
             before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, digest.hexdigest()
         )
 
-    def check(self, item: TagWriteItem, cancelled: Callable[[], bool]) -> None:
+    def check(self, item: TagWriteItem, canceled: Callable[[], bool]) -> None:
         if item.snapshot is None or self.resolve(item.snapshot) != item.path:
             raise TagWriteConflict("The music path changed.")
-        if self.fingerprint(item.path, cancelled) != item.fingerprint:
+        if self.fingerprint(item.path, canceled) != item.fingerprint:
             raise TagWriteConflict("The file changed after the preview. Review it again.")
 
     def journal(self, preview: TagWritePreview) -> FileTagJournal:
@@ -728,7 +728,7 @@ class FileTagAccess:
         self._backup_directories.clear()
         return journal
 
-    def backup(self, item: WriteTarget, path: Path, cancelled: Callable[[], bool]) -> None:
+    def backup(self, item: WriteTarget, path: Path, canceled: Callable[[], bool]) -> None:
         directory = path.parent.parent
         _plain_directory(directory)
         info = directory.stat(follow_symlinks=False)
@@ -736,10 +736,10 @@ class FileTagAccess:
         if self._backup_directories.setdefault(directory, identity) != identity:
             raise TagWriteConflict("The backup directory was replaced.")
         _plain_directory(path.parent)
-        _copy(item.path, path, cancelled)
+        _copy(item.path, path, canceled)
         if (
             item.fingerprint is None
-            or self.fingerprint(path, cancelled).sha256 != item.fingerprint.sha256
+            or self.fingerprint(path, canceled).sha256 != item.fingerprint.sha256
         ):
             raise TagWriteConflict("The backup does not match the confirmed original.")
         _sync_directory(path.parent)
@@ -762,11 +762,11 @@ class FileTagAccess:
         self._backup_directories.pop(directory, None)
         _sync_directory(directory.parent)
 
-    def temporary(self, backup: Path, temporary: Path, cancelled: Callable[[], bool]) -> None:
+    def temporary(self, backup: Path, temporary: Path, canceled: Callable[[], bool]) -> None:
         def claim(info: os.stat_result) -> None:
             self._temporaries[temporary] = info.st_dev, info.st_ino
 
-        _copy(backup, temporary, cancelled, claim)
+        _copy(backup, temporary, canceled, claim)
 
     def publish(self, item: WriteTarget, temporary: Path) -> None:
         info = temporary.stat(follow_symlinks=False)

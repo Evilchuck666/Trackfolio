@@ -1,4 +1,4 @@
-"""Observe tag writes without importing over unrelated catalogue corrections."""
+"""Observe tag writes without importing over unrelated catalog corrections."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ class SqliteTagCatalog:
             session.close()
 
     def album_tracks(self, path: Path, root: Path, folder: Path) -> tuple[AlbumNfoTrack, ...]:
-        # The catalogue retains the imported root spelling; filesystem callers
+        # The catalog retains the imported root spelling; filesystem callers
         # supply canonical folders, including macOS /private/var aliases.
         relative_folder = PurePosixPath(folder.resolve().relative_to(root.resolve()).as_posix())
         session = cast(_SqliteCatalogEditSession, self._factory.open_reader(path))

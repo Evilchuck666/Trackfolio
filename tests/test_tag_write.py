@@ -1,4 +1,4 @@
-"""Write real temporary containers through the catalogue and preserve their payload."""
+"""Write real temporary containers through the catalog and preserve their payload."""
 
 import os
 import sys
@@ -76,7 +76,7 @@ def make_source(tmp_path, kind):
 
 
 @pytest.mark.parametrize("kind", ["flac", "mp3"])
-def test_write_and_import_into_new_catalogue(setup_tags, tmp_path, kind):
+def test_write_and_import_into_new_catalog(setup_tags, tmp_path, kind):
     database, repository, catalog, codec, files = setup_tags
     source = make_source(tmp_path, kind)
     original = source.read_bytes()
@@ -118,7 +118,7 @@ def test_write_and_import_into_new_catalogue(setup_tags, tmp_path, kind):
     assert files.pending() == ()
 
 
-def test_only_selected_field_written_other_catalogue_corrections_survive(setup_tags, tmp_path):
+def test_only_selected_field_written_other_catalog_corrections_survive(setup_tags, tmp_path):
     database, repository, catalog, codec, files = setup_tags
     source = make_source(tmp_path, "flac")
     entry = repository.save(read_metadata(source), source.parent, source.name)
@@ -159,16 +159,16 @@ def test_automatic_preparation_cancellation_does_not_offer_an_error(setup_tags, 
     original = source.read_bytes()
     entry = repository.save(read_metadata(source), source.parent, source.name)
     edit(database, entry.file_id, title="Modified")
-    cancelled = False
+    canceled = False
 
     def progress(_value):
-        nonlocal cancelled
-        cancelled = True
+        nonlocal canceled
+        canceled = True
 
     report = TagWriteService(catalog, codec, files).execute(
-        database, (entry.file_id,), is_cancelled=lambda: cancelled, on_progress=progress
+        database, (entry.file_id,), is_canceled=lambda: canceled, on_progress=progress
     )
-    assert report.cancelled and report.fatal_error is None
+    assert report.canceled and report.fatal_error is None
     assert source.read_bytes() == original and not files.journal_root.exists()
 
 
@@ -290,11 +290,11 @@ def test_actual_audio_frames_and_unknown_information_preserved(setup_tags, tmp_p
         assert bytes(APEv2(source)["UNKNOWN_BINARY"]) == b"\0\1\2\xff"
 
 
-@pytest.mark.parametrize("change", ["file", "catalogue", "same_stat"])
+@pytest.mark.parametrize("change", ["file", "catalog", "same_stat"])
 def test_stale_preview_never_overwrites_changes(setup_tags, tmp_path, change):
     source, entry, preview = prepare_change(setup_tags, tmp_path)
     database, repository, catalog, codec, files = setup_tags
-    if change == "catalogue":
+    if change == "catalog":
         edit(database, entry.file_id, title="Newer correction")
     else:
         info = source.stat()
@@ -307,7 +307,7 @@ def test_stale_preview_never_overwrites_changes(setup_tags, tmp_path, change):
     report = WriteTagWrites(catalog, codec, files).execute(preview, (entry.file_id,))
     assert report.results[0].state == "conflict"
     assert source.read_bytes() == before
-    if change == "catalogue":
+    if change == "catalog":
         assert repository.get(entry.file_id).metadata.title == "Newer correction"
 
 
@@ -340,7 +340,7 @@ def test_corrupt_prepared_audio_never_published(setup_tags, tmp_path, monkeypatc
     assert source.read_bytes() == before
 
 
-def test_write_then_catalogue_failure_reconciles_without_rewriting_audio(
+def test_write_then_catalog_failure_reconciles_without_rewriting_audio(
     setup_tags, tmp_path, monkeypatch
 ):
     source, entry, preview = prepare_change(setup_tags, tmp_path)
@@ -395,17 +395,17 @@ def test_cancel_after_backup_keeps_original_and_reusable_report(setup_tags, tmp_
     source, entry, preview = prepare_change(setup_tags, tmp_path)
     _, _, catalog, codec, files = setup_tags
     before = source.read_bytes()
-    cancelled = False
+    canceled = False
 
     def progress(value):
-        nonlocal cancelled
+        nonlocal canceled
         if value.phase == "writing":
-            cancelled = True
+            canceled = True
 
     report = WriteTagWrites(catalog, codec, files).execute(
-        preview, (entry.file_id,), is_cancelled=lambda: cancelled, on_progress=progress
+        preview, (entry.file_id,), is_canceled=lambda: canceled, on_progress=progress
     )
-    assert report.cancelled and report.results[0].state == "pending"
+    assert report.canceled and report.results[0].state == "pending"
     assert source.read_bytes() == before
     assert report.results[0].backup_path.read_bytes() == before
     assert not list(source.parent.glob("*.tmp"))
@@ -578,13 +578,13 @@ def test_failure_to_record_publication_does_not_claim_original_is_intact(
     assert recovered.results[0].state == "confirmed"
 
 
-def test_recovery_preserves_newer_catalogue_edits(setup_tags, tmp_path, monkeypatch):
+def test_recovery_preserves_newer_catalog_edits(setup_tags, tmp_path, monkeypatch):
     source, entry, preview = prepare_change(setup_tags, tmp_path)
     database, repository, catalog, codec, files = setup_tags
     confirm = catalog.confirm
 
     def concurrent(path, snapshot, observed, date_written):
-        edit(database, entry.file_id, title="Newer catalogue title")
+        edit(database, entry.file_id, title="Newer catalog title")
         return confirm(path, snapshot, observed, date_written)
 
     monkeypatch.setattr(catalog, "confirm", concurrent)
@@ -593,7 +593,7 @@ def test_recovery_preserves_newer_catalogue_edits(setup_tags, tmp_path, monkeypa
     monkeypatch.setattr(catalog, "confirm", confirm)
     recovered = ReviewTagWrites(catalog, codec, files).execute(report.journal_path, reconcile=True)
     assert recovered.results[0].state == "conflict"
-    assert repository.get(entry.file_id).metadata.title == "Newer catalogue title"
+    assert repository.get(entry.file_id).metadata.title == "Newer catalog title"
     assert read_metadata(source).title == "Corrected" and files.pending()
 
 
@@ -743,7 +743,7 @@ def test_unselected_album_sibling_keeps_its_original_date(setup_tags, tmp_path):
 
 
 @pytest.mark.parametrize("missing_at", [3, 4])
-def test_missing_catalogue_stops_batch_before_or_after_publication(
+def test_missing_catalog_stops_batch_before_or_after_publication(
     setup_tags, tmp_path, monkeypatch, missing_at
 ):
     database, repository, catalog, codec, files = setup_tags
@@ -763,7 +763,7 @@ def test_missing_catalogue_stops_batch_before_or_after_publication(
         nonlocal calls
         calls += 1
         if calls >= missing_at:
-            raise FileNotFoundError("catalogue removed externally")
+            raise FileNotFoundError("catalog removed externally")
         return identity(path)
 
     monkeypatch.setattr(files, "identity", disappearing)
@@ -904,7 +904,7 @@ def test_macos_attributes_resource_fork_and_acl_survive(setup_tags, tmp_path):
     assert subprocess.check_output(["/bin/ls", "-le", str(source)]).splitlines()[1:] == original_acl
 
 
-def test_unknown_id3_frames_survive_without_reconstruction_from_catalogue(setup_tags, tmp_path):
+def test_unknown_id3_frames_survive_without_reconstruction_from_catalog(setup_tags, tmp_path):
     database, repository, catalog, codec, files = setup_tags
     source = make_source(tmp_path, "mp3")
     raw = source.read_bytes()

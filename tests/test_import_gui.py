@@ -148,7 +148,7 @@ def test_qt_folder_and_destination_pickers_select_unicode_paths(import_dialog, t
     assert not destination.exists()
 
 
-def test_cancelled_pickers_and_form_leave_fields_and_files_untouched(import_dialog, tmp_path):
+def test_canceled_pickers_and_form_leave_fields_and_files_untouched(import_dialog, tmp_path):
     initial_destination = import_dialog.destination_edit.text()
 
     def cancel_picker():
@@ -236,21 +236,21 @@ def test_progress_switches_from_scan_to_exact_counts(progress_dialog, tmp_path):
 
 @pytest.mark.parametrize("action", ["button", "close", "escape"])
 def test_cancel_keeps_progress_alive_and_is_requested_once(progress_dialog, action):
-    cancelled = QSignalSpy(progress_dialog.cancel_requested)
+    canceled = QSignalSpy(progress_dialog.cancel_requested)
     if action == "button":
         QTest.mouseClick(progress_dialog.action_button, Qt.MouseButton.LeftButton)
     elif action == "close":
         assert not progress_dialog.close()
     else:
         QTest.keyClick(progress_dialog, Qt.Key.Key_Escape)
-    assert cancelled.count() == 1
+    assert canceled.count() == 1
     assert progress_dialog.isVisible()
-    assert progress_dialog.phase_label.text() == "Cancelling…"
+    assert progress_dialog.phase_label.text() == "Canceling…"
     assert not progress_dialog.action_button.isEnabled()
     progress_dialog.set_progress(ImportProgress("finalizing", 4, 4, 2, 0, 0))
-    assert progress_dialog.phase_label.text() == "Cancelling…"
+    assert progress_dialog.phase_label.text() == "Canceling…"
     progress_dialog.close()
-    assert cancelled.count() == 1
+    assert canceled.count() == 1
 
 
 def test_partial_report_shows_preserved_commits_pending_and_plain_incidents(
@@ -259,7 +259,7 @@ def test_partial_report_shows_preserved_commits_pending_and_plain_incidents(
     progress_dialog.set_report(
         ImportReport(
             tmp_path / "result.tfo",
-            "cancelled",
+            "canceled",
             10,
             10,
             2,
@@ -268,7 +268,7 @@ def test_partial_report_shows_preserved_commits_pending_and_plain_incidents(
             (ImportIssue(tmp_path / "<broken>.mp3", "read", "Could not read <file>."),),
         )
     )
-    assert "cancelled" in progress_dialog.phase_label.text()
+    assert "canceled" in progress_dialog.phase_label.text()
     assert "3 saved songs retained" in progress_dialog.note_label.text()
     assert "Pending: 6" in progress_dialog.counts_label.text()
     assert progress_dialog.issues.isVisible() and progress_dialog.issues.isReadOnly()
@@ -280,7 +280,7 @@ def test_partial_report_shows_preserved_commits_pending_and_plain_incidents(
     assert not progress_dialog.isVisible()
 
 
-def test_failed_report_and_cancelled_scan_display_unknown_total(progress_dialog, tmp_path):
+def test_failed_report_and_canceled_scan_display_unknown_total(progress_dialog, tmp_path):
     progress_dialog.set_report(
         ImportReport(
             tmp_path / "result.tfo",
@@ -301,7 +301,7 @@ def test_failed_report_and_cancelled_scan_display_unknown_total(progress_dialog,
     assert progress_dialog.current_label.text().startswith("Requested destination:")
     assert progress_dialog.progress_bar.maximum() == 1
     progress_dialog.set_report(
-        ImportReport(tmp_path / "result.tfo", "cancelled", 2, None, 0, 0, 0, ())
+        ImportReport(tmp_path / "result.tfo", "canceled", 2, None, 0, 0, 0, ())
     )
     assert progress_dialog.error_label.isHidden()
     assert progress_dialog.issues.isHidden()

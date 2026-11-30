@@ -1,4 +1,4 @@
-"""Artist consolidation on actual populated SQLite catalogues and offline SQL."""
+"""Artist consolidation on actual populated SQLite catalogs and offline SQL."""
 
 import io
 import sqlite3
@@ -126,7 +126,7 @@ def test_current_metadata_does_not_change_the_frozen_initial_snapshot():
     assert set(schema.metadata.tables) == set(initial_schema.metadata.tables)
 
 
-def test_populated_legacy_catalogue_preserves_every_credit_and_unrelated_value(legacy_catalog):
+def test_populated_legacy_catalog_preserves_every_credit_and_unrelated_value(legacy_catalog):
     _, engine = legacy_catalog
     before = _snapshot(engine)
     with engine.connect() as connection:

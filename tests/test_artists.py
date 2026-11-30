@@ -3,16 +3,16 @@
 from dataclasses import replace
 
 from test_albums import albums
-from test_catalog_edit import catalogue as catalogue
+from test_catalog_edit import catalog as catalog
 from test_catalog_edit import rich_metadata as rich_metadata
 
 from trackfolio.application.artists import group_artists
 
 
 def test_album_credits_take_priority_and_collaborations_share_editions(
-    catalogue, rich_metadata, tmp_path
+    catalog, rich_metadata, tmp_path
 ):
-    path, repository = catalogue
+    path, repository = catalog
     repository.save(
         replace(rich_metadata, album_artists=("First", "Second"), artists=("Guest",)),
         tmp_path,
@@ -24,8 +24,8 @@ def test_album_credits_take_priority_and_collaborations_share_editions(
     assert groups["First"] == groups["Second"] == editions
 
 
-def test_fallback_and_unknown_artist_keep_compilations_intact(catalogue, rich_metadata, tmp_path):
-    path, repository = catalogue
+def test_fallback_and_unknown_artist_keep_compilations_intact(catalog, rich_metadata, tmp_path):
+    path, repository = catalog
     for folder, artists in (
         ("Solo", ("Solo",)),
         ("Mixed", ("One",)),
@@ -43,8 +43,8 @@ def test_fallback_and_unknown_artist_keep_compilations_intact(catalogue, rich_me
     assert len(groups[None]) == 2
 
 
-def test_editions_order_by_year_and_preserve_distinct_folders(catalogue, rich_metadata, tmp_path):
-    path, repository = catalogue
+def test_editions_order_by_year_and_preserve_distinct_folders(catalog, rich_metadata, tmp_path):
+    path, repository = catalog
     for folder, year in (("Later", 2020), ("Earlier", 1980), ("Reissue", 2020)):
         repository.save(replace(rich_metadata, album_year=year), tmp_path, f"{folder}/one.flac")
     editions = group_artists(albums(path))["Abbath"]

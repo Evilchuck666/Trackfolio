@@ -587,7 +587,7 @@ def test_unmatched_or_ambiguous_track_titles_are_conflicts(tmp_path, position):
     assert source.read_bytes() == original
 
 
-def test_duplicate_catalogue_positions_do_not_overwrite_one_xml_track(tmp_path):
+def test_duplicate_catalog_positions_do_not_overwrite_one_xml_track(tmp_path):
     source = tmp_path / "album.nfo"
     source.write_text(
         "<album><track><position>1</position><title>Keep</title></track></album>", encoding="utf-8"
@@ -686,7 +686,7 @@ def test_disagreement_preserves_whole_nfo(album, field, value):
     assert not json.loads(report.journal_path.read_text(encoding="utf-8"))["closed"]
 
 
-def test_uncatalogued_audio_is_conflict(album):
+def test_uncataloged_audio_is_conflict(album):
     database, _, source, entry, nfo, service = album
     shutil.copyfile(source, source.with_name("unimported.MP3"))
     original = nfo.read_bytes()
@@ -808,8 +808,8 @@ def test_cancel_before_nfo_publication_preserves_original(album, monkeypatch):
 
     monkeypatch.setattr(codec, "write_verified", stop)
     original = nfo.read_bytes()
-    report = service.execute(database, (entry.file_id,), is_cancelled=lambda: cancel)
-    assert report.cancelled and report.nfo_results[0].state == "pending"
+    report = service.execute(database, (entry.file_id,), is_canceled=lambda: cancel)
+    assert report.canceled and report.nfo_results[0].state == "pending"
     assert nfo.read_bytes() == original and report.nfo_results[0].backup_path.is_file()
 
 

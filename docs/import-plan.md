@@ -105,7 +105,7 @@ into those errors while preserving existing entry-point compatibility.
 | `SaveOutcome` | `file_id`, `track_id` and `created`/`updated` operation, confirmed by the transaction. |
 | `ImportProgress` | Phase, candidates found, known total or `None`, processed, created, updated, failed and current path. |
 | `ImportIssue` | Path, stage (`scan`, `read`, `write`, `cleanup`) and presentable cause; no Mutagen/SQLAlchemy exceptions in the contract. |
-| `ImportReport` | Destination, `completed`/`cancelled`/`failed` state, final counts, issues and fatal cause if any. |
+| `ImportReport` | Destination, `completed`/`canceled`/`failed` state, final counts, issues and fatal cause if any. |
 
 The report distinguishes scan issues from failed files: an inaccessible folder
 is not a processed audio file. After scanning,
@@ -113,7 +113,7 @@ is not a processed audio file. After scanning,
 processed files. Files ignored because of extensions or links do not increase
 failures. A `completed` state may contain issues and must be presented as such.
 A candidate write failure counts as failed and processed; if global destination
-preparation fails, unsaved candidates remain pending. If scanning is cancelled,
+preparation fails, unsaved candidates remain pending. If scanning is canceled,
 the report indicates that the final total is unknown.
 
 The operation follows this sequence:
@@ -128,7 +128,7 @@ The operation follows this sequence:
 5. Count confirmed commits only. Emit progress without returning metadata,
    BLOBs or complete song details to the GUI.
 6. Close the writer on every exit and return the report, including partial
-   progress if the operation is cancelled or fails.
+   progress if the operation is canceled or fails.
 
 Extract common single-file preparation/writing for reuse by `ImportAudio`.
 Retain its public `CatalogEntry` result and existing queries; batch import uses
@@ -155,7 +155,7 @@ report. Never delete an existing catalog. Once commits exist, the new catalog
 remains available even if the result is partial.
 
 Cancellation is cooperative: it does not forcibly interrupt Mutagen, filesystem
-operations or transactions. The GUI shows **Cancelling…** until the worker
+operations or transactions. The GUI shows **Canceling…** until the worker
 reaches a stopping point and releases resources. Do not promise instant
 cancellation when a file or device is slow to respond.
 
@@ -173,7 +173,7 @@ The dialog contains:
 - **Catalog file**, for creation mode, with a suggested `.tfo` name and a
   user-selected location. The initial directory comes from existing preferences
   or Trackfolio's user data directory, without checkout paths.
-- **Import** and **Cancel**. Cancelling the form creates no files or jobs.
+- **Import** and **Cancel**. Canceling the form creates no files or jobs.
 
 When using the open catalog, explain: “New songs will be added and songs
 previously imported from this folder will be updated.” During work, indicate
@@ -199,7 +199,7 @@ Create, use and release the writable engine inside the import job.
 `CatalogSession` remains read-only.
 
 Planned states: idle → preparing → scanning → importing → finalizing → result;
-a cancellation request adds the cancelling state. Separate these from the
+a cancellation request adds the canceling state. Separate these from the
 current query indicator so stale details cannot re-enable actions.
 
 - Disable Import, Open, Refresh and new selections while an import is active.
@@ -229,7 +229,7 @@ current query indicator so stale details cannot re-enable actions.
 | 1. Contracts and rules | Request, progress, report, issues, cancellation and ports in `application/import_catalog.py`; validation shared with individual import. | Use-case tests with test adapters, runnable without Qt or SQLite. |
 | 2. Adapters | Scanner in `infrastructure/audio_scan.py`, writable destination in `infrastructure/import_target.py` and lightweight writes in `infrastructure/catalog.py`. | Controlled traversal, created/updated counts, commit/rollback and closure verified with temporary directories and SQLite. |
 | 3. Complete orchestration | Wire `ImportCatalog`, read/persistence errors and reusable composition; preserve `scripts/import_audio.py` compatibility. | Importing and reimporting a real temporary FLAC/MP3 folder produces the expected catalog and exact report. |
-| 4. Presentation | Button/action, dialog in `interfaces/gui/import_dialog.py`, progress/summary, icon, styles and resource manifest. | QtTest covers source/destination selection, states, cancelled dialogs and result presentation. |
+| 4. Presentation | Button/action, dialog in `interfaces/gui/import_dialog.py`, progress/summary, icon, styles and resource manifest. | QtTest covers source/destination selection, states, canceled dialogs and result presentation. |
 | 5. Asynchronous integration | Import worker/controller, composition in `startup.py`, query suspension, reload and deferred closure. | Responsive GUI, single import, partial cancellation and shutdown without abandoned connections or workers. |
 | 6. Delivery | Usage documentation, project checks, installed package and cross-platform matrix. | Recorded results; automated tests and manual visual review identified separately. |
 

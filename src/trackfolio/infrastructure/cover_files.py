@@ -10,7 +10,7 @@ from pathlib import Path
 
 from trackfolio.application.catalog import prepare_audio_source, validate_library_root
 from trackfolio.application.tag_write_errors import (
-    TagWriteCancelled,
+    TagWriteCanceled,
     TagWriteConflict,
     TagWriteError,
 )
@@ -41,7 +41,7 @@ class FileCoverAccess:
         )
 
     def _read(
-        self, root: Path, path: Path, cancelled: Callable[[], bool]
+        self, root: Path, path: Path, canceled: Callable[[], bool]
     ) -> tuple[bytes, FileFingerprint]:
         prepare_audio_source(path, validate_library_root(root))
         before = path.stat(follow_symlinks=False)
@@ -54,8 +54,8 @@ class FileCoverAccess:
             chunks = []
             remaining = MAX_COVER_BYTES + 1
             while remaining:
-                if cancelled():
-                    raise TagWriteCancelled("Cover read cancelled.")
+                if canceled():
+                    raise TagWriteCanceled("Cover read canceled.")
                 chunk = stream.read(min(1024 * 1024, remaining))
                 if not chunk:
                     break
@@ -79,28 +79,28 @@ class FileCoverAccess:
         )
 
     def scan(
-        self, root: Path, folder: Path, cancelled: Callable[[], bool]
+        self, root: Path, folder: Path, canceled: Callable[[], bool]
     ) -> tuple[CoverCandidate, ...]:
         candidates = []
         for path in self._paths(root, folder):
             try:
-                data, fingerprint = self._read(root, path, cancelled)
+                data, fingerprint = self._read(root, path, canceled)
                 info = _image_info(data)
                 if info is None or info[0] not in ("image/jpeg", "image/png"):
                     raise TagWriteError("The cover does not contain a valid JPEG/PNG image.")
                 candidates.append(CoverCandidate(path, fingerprint, *info))
-            except TagWriteCancelled:
+            except TagWriteCanceled:
                 raise
             except Exception as exc:
                 candidates.append(CoverCandidate(path, error=str(exc)))
         return tuple(candidates)
 
     def read(
-        self, root: Path, candidate: CoverCandidate, cancelled: Callable[[], bool]
+        self, root: Path, candidate: CoverCandidate, canceled: Callable[[], bool]
     ) -> CoverImage:
         if candidate.error or candidate.fingerprint is None:
             raise TagWriteError(candidate.error or "Could not prepare the cover.")
-        data, fingerprint = self._read(root, candidate.path, cancelled)
+        data, fingerprint = self._read(root, candidate.path, canceled)
         if fingerprint != candidate.fingerprint:
             raise TagWriteConflict("The cover changed after selection.")
         return CoverImage(
@@ -114,7 +114,7 @@ class FileCoverAccess:
         )
 
     def check(
-        self, folder: CoverFolder, image: CoverImage | None, cancelled: Callable[[], bool]
+        self, folder: CoverFolder, image: CoverImage | None, canceled: Callable[[], bool]
     ) -> None:
         paths = self._paths(folder.library_root, folder.path)
         if paths != tuple(candidate.path for candidate in folder.candidates):
@@ -131,6 +131,6 @@ class FileCoverAccess:
                 ):
                     raise TagWriteConflict("An image changed after the folder was scanned.")
         if image is not None:
-            _, fingerprint = self._read(folder.library_root, image.path, cancelled)
+            _, fingerprint = self._read(folder.library_root, image.path, canceled)
             if fingerprint != image.fingerprint:
                 raise TagWriteConflict("The selected cover changed before publishing the song.")

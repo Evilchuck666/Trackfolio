@@ -1,4 +1,4 @@
-"""Scale catalogue artwork without reopening the music file."""
+"""Scale catalog artwork without reopening the music file."""
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QPixmap, QResizeEvent

@@ -1,4 +1,4 @@
-"""Editing contracts and persistence against real temporary SQLite catalogues."""
+"""Editing contracts and persistence against real temporary SQLite catalogs."""
 
 import sqlite3
 from contextlib import closing
@@ -27,7 +27,7 @@ from trackfolio.infrastructure.catalog_edit import SqliteCatalogEditSessionFacto
 
 
 @pytest.fixture
-def catalogue(tmp_path):
+def catalog(tmp_path):
     path = tmp_path / "catálogo editable %.tfo"
     db.migrate_database(path)
     engine = db.create_engine(path)
@@ -110,9 +110,9 @@ def all_rows(repository):
 
 
 def test_batch_edit_preserves_individual_fields_and_unselected_tracks(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     entries = tuple(
         repository.save(
             replace(
@@ -142,8 +142,8 @@ def test_batch_edit_preserves_individual_fields_and_unselected_tracks(
 @pytest.mark.parametrize(
     "field", ["title", "track_number", "track_total", "disc_number", "disc_total", "lyrics"]
 )
-def test_batch_rejects_individual_fields_before_opening_writer(catalogue, tmp_path, field):
-    path, repository = catalogue
+def test_batch_rejects_individual_fields_before_opening_writer(catalog, tmp_path, field):
+    path, repository = catalog
     item = repository.save(TrackMetadata(title="Song", audio_format="flac"), tmp_path, "a.flac")
     with pytest.raises(CatalogEditError, match="Batch editing"):
         UpdateCatalogTracks(NeverWriterFactory()).execute(
@@ -151,8 +151,8 @@ def test_batch_rejects_individual_fields_before_opening_writer(catalogue, tmp_pa
         )
 
 
-def test_batch_conflict_saves_nothing(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_batch_conflict_saves_nothing(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entries = tuple(repository.save(rich_metadata, tmp_path, f"{i}.flac") for i in (1, 2))
     originals = tuple(editable(path, item.file_id) for item in entries)
     edit(path, entries[1].file_id, title="External edit")
@@ -164,8 +164,8 @@ def test_batch_conflict_saves_nothing(catalogue, tmp_path, rich_metadata):
     assert all_rows(repository) == before
 
 
-def test_batch_no_op_does_not_open_writer(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_batch_no_op_does_not_open_writer(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entries = tuple(repository.save(rich_metadata, tmp_path, f"{i}.flac") for i in (1, 2))
     originals = tuple(editable(path, item.file_id) for item in entries)
     assert (
@@ -176,10 +176,10 @@ def test_batch_no_op_does_not_open_writer(catalogue, tmp_path, rich_metadata):
     )
 
 
-def test_batch_rolls_back_even_after_a_write(catalogue, tmp_path, rich_metadata, monkeypatch):
+def test_batch_rolls_back_even_after_a_write(catalog, tmp_path, rich_metadata, monkeypatch):
     from trackfolio.infrastructure.catalog_edit import _SqliteCatalogEditSession
 
-    path, repository = catalogue
+    path, repository = catalog
     entries = tuple(repository.save(rich_metadata, tmp_path, f"{i}.flac") for i in (1, 2))
     originals = tuple(editable(path, item.file_id) for item in entries)
     before = all_rows(repository)
@@ -199,9 +199,9 @@ def test_batch_rolls_back_even_after_a_write(catalogue, tmp_path, rich_metadata,
 
 
 def test_batch_with_shared_tracks_leaves_unselected_file_untouched(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     first = repository.save(rich_metadata, tmp_path, "album/1.flac")
     selected_copy = share_track(repository, first.file_id, "album/2.flac")
     unselected_copy = share_track(repository, first.file_id, "album/3.flac")
@@ -223,8 +223,8 @@ class NeverWriterFactory:
 
 
 @pytest.mark.parametrize("change", [TrackEditPatch(()), patch(title="Original")])
-def test_empty_or_unchanged_patch_never_opens_writer(catalogue, tmp_path, rich_metadata, change):
-    path, repository = catalogue
+def test_empty_or_unchanged_patch_never_opens_writer(catalog, tmp_path, rich_metadata, change):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path / "missing music", "01.flac")
     original = editable(path, entry.file_id)
     before = path.read_bytes()
@@ -253,9 +253,9 @@ def test_empty_or_unchanged_patch_never_opens_writer(catalogue, tmp_path, rich_m
     ],
 )
 def test_invalid_values_identify_field_before_opening_writer(
-    catalogue, tmp_path, rich_metadata, field, value
+    catalog, tmp_path, rich_metadata, field, value
 ):
-    path, repository = catalogue
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     original = editable(path, entry.file_id)
     with pytest.raises(CatalogEditValidationError) as captured:
@@ -264,8 +264,8 @@ def test_invalid_values_identify_field_before_opening_writer(
 
 
 @pytest.mark.parametrize("values", [{"track_number": 10}, {"track_total": 0}, {"disc_number": 3}])
-def test_changed_number_pair_is_checked(catalogue, tmp_path, rich_metadata, values):
-    path, repository = catalogue
+def test_changed_number_pair_is_checked(catalog, tmp_path, rich_metadata, values):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     with pytest.raises(CatalogEditValidationError):
         UpdateCatalogTrack(NeverWriterFactory()).execute(
@@ -273,8 +273,8 @@ def test_changed_number_pair_is_checked(catalogue, tmp_path, rich_metadata, valu
         )
 
 
-def test_old_inconsistent_numbers_do_not_block_unrelated_edit(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_old_inconsistent_numbers_do_not_block_unrelated_edit(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(replace(rich_metadata, track_number=10), tmp_path, "01.flac")
     edit(path, entry.file_id, title="Corrected")
     updated = GetTrack(repository).execute(entry.file_id)
@@ -286,8 +286,8 @@ def test_old_inconsistent_numbers_do_not_block_unrelated_edit(catalogue, tmp_pat
 @pytest.mark.parametrize(
     "values", [{"track_number": None}, {"track_total": None}, {"disc_total": None}]
 )
-def test_numbers_can_be_cleared_independently(catalogue, tmp_path, rich_metadata, values):
-    path, repository = catalogue
+def test_numbers_can_be_cleared_independently(catalog, tmp_path, rich_metadata, values):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     edit(path, entry.file_id, **values)
     updated = GetTrack(repository).execute(entry.file_id)
@@ -296,9 +296,9 @@ def test_numbers_can_be_cleared_independently(catalogue, tmp_path, rich_metadata
 
 
 def test_numeric_text_is_normalized_and_omitted_fields_stay_intact(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     outcome = edit(path, entry.file_id, album_year=" 2021 ", track_number="", track_total="12")
     expected = replace(rich_metadata, album_year=2021, track_number=None, track_total=12)
@@ -309,9 +309,9 @@ def test_numeric_text_is_normalized_and_omitted_fields_stay_intact(
 
 
 def test_reader_lookups_escape_wildcards_and_resolve_exact_artist_ids(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     entry = repository.save(
         replace(
             rich_metadata,
@@ -352,8 +352,8 @@ def test_reader_lookups_escape_wildcards_and_resolve_exact_artist_ids(
     assert path.read_bytes() == before
 
 
-def test_closed_edit_session_rejects_reuse(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_closed_edit_session_rejects_reuse(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     session = SqliteCatalogEditSessionFactory().open_reader(path)
     session.close()
@@ -364,8 +364,8 @@ def test_closed_edit_session_rejects_reuse(catalogue, tmp_path, rich_metadata):
         session.find_artists("")
 
 
-def test_duplicate_patch_fields_are_rejected_before_writer(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_duplicate_patch_fields_are_rejected_before_writer(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     change = TrackEditPatch((FieldChange("title", "First"), FieldChange("title", "Second")))
     with pytest.raises(CatalogEditValidationError) as captured:
@@ -376,9 +376,9 @@ def test_duplicate_patch_fields_are_rejected_before_writer(catalogue, tmp_path, 
 
 
 def test_blank_scalars_and_exact_ordered_names_preserve_literal_lyrics(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     edit(
         path,
@@ -396,9 +396,9 @@ def test_blank_scalars_and_exact_ordered_names_preserve_literal_lyrics(
 
 
 def test_reassign_artist_reuses_id_and_preserves_other_tracks_and_all_hidden_data(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     first = repository.save(rich_metadata, tmp_path / "missing music", "album/01.flac")
     sibling = repository.save(
         replace(rich_metadata, title="Sibling"), first.library_root, "album/02.flac"
@@ -455,8 +455,8 @@ def test_reassign_artist_reuses_id_and_preserves_other_tracks_and_all_hidden_dat
     ).artists == ("Accept",)
 
 
-def test_only_selected_artist_and_genre_relations_are_cleared(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_only_selected_artist_and_genre_relations_are_cleared(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     before = all_rows(repository)
     edit(path, entry.file_id, artists=(), genres=(), lyrics=None)
@@ -471,9 +471,9 @@ def test_only_selected_artist_and_genre_relations_are_cleared(catalogue, tmp_pat
 
 
 def test_album_edit_reassigns_one_track_preserving_date_disc_total_and_hidden_credits(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     first = repository.save(rich_metadata, tmp_path, "album/01.flac")
     sibling = repository.save(replace(rich_metadata, title="Sibling"), tmp_path, "album/02.flac")
     with repository.engine.begin() as connection:
@@ -520,8 +520,8 @@ def test_album_edit_reassigns_one_track_preserving_date_disc_total_and_hidden_cr
 
 
 @pytest.mark.parametrize("additional_role", [None, "producer"])
-def test_compatible_existing_album_is_reused(catalogue, tmp_path, rich_metadata, additional_role):
-    path, repository = catalogue
+def test_compatible_existing_album_is_reused(catalog, tmp_path, rich_metadata, additional_role):
+    path, repository = catalog
     first = repository.save(rich_metadata, tmp_path, "album/01.flac")
     target = repository.save(replace(rich_metadata, album="Target"), tmp_path, "album/02.flac")
     if additional_role is not None:
@@ -556,9 +556,9 @@ def test_compatible_existing_album_is_reused(catalogue, tmp_path, rich_metadata,
 
 
 def test_incompatible_album_roles_conflict_without_partial_changes(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     first = repository.save(rich_metadata, tmp_path, "album/01.flac")
     repository.save(replace(rich_metadata, album="Target"), tmp_path, "album/02.flac")
     with repository.engine.begin() as connection:
@@ -577,8 +577,8 @@ def test_incompatible_album_roles_conflict_without_partial_changes(
     assert all_rows(repository) == before
 
 
-def test_clearing_album_title_preserves_remaining_album_data(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_clearing_album_title_preserves_remaining_album_data(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "album/01.flac")
     edit(path, entry.file_id, album=" \t", album_year=None)
     updated = GetTrack(repository).execute(entry.file_id)
@@ -590,8 +590,8 @@ def test_clearing_album_title_preserves_remaining_album_data(catalogue, tmp_path
         assert connection.execute(select(db.tracks.c.album_id)).scalar_one() is not None
 
 
-def test_clearing_last_album_value_removes_selected_relation(catalogue, tmp_path):
-    path, repository = catalogue
+def test_clearing_last_album_value_removes_selected_relation(catalog, tmp_path):
+    path, repository = catalog
     entry = repository.save(
         TrackMetadata(album="Only data", audio_format="flac"), tmp_path, "01.flac"
     )
@@ -621,8 +621,8 @@ def share_track(repository, file_id, relative_path):
         return sibling_id
 
 
-def test_shared_track_is_copied_before_edit_with_all_relations(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_shared_track_is_copied_before_edit_with_all_relations(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     first = repository.save(rich_metadata, tmp_path, "album/01.flac")
     with repository.engine.begin() as connection:
         artist_id = connection.execute(select(db.artists.c.id)).scalar_one()
@@ -657,8 +657,8 @@ def test_shared_track_is_copied_before_edit_with_all_relations(catalogue, tmp_pa
     assert new_roles == old_roles
 
 
-def test_import_update_also_detaches_shared_track(catalogue, tmp_path, rich_metadata):
-    _path, repository = catalogue
+def test_import_update_also_detaches_shared_track(catalog, tmp_path, rich_metadata):
+    _path, repository = catalog
     first = repository.save(rich_metadata, tmp_path, "album/01.flac")
     sibling_id = share_track(repository, first.file_id, "album/01-copy.flac")
     sibling_before = GetTrack(repository).execute(sibling_id)
@@ -671,10 +671,8 @@ def test_import_update_also_detaches_shared_track(catalogue, tmp_path, rich_meta
     assert GetTrack(repository).execute(sibling_id) == sibling_before
 
 
-def test_second_editor_detects_first_save_and_keeps_first_change(
-    catalogue, tmp_path, rich_metadata
-):
-    path, repository = catalogue
+def test_second_editor_detects_first_save_and_keeps_first_change(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     first = editable(path, entry.file_id)
     second = editable(path, entry.file_id)
@@ -687,8 +685,8 @@ def test_second_editor_detects_first_save_and_keeps_first_change(
     assert GetTrack(repository).execute(entry.file_id).metadata.title == "First editor"
 
 
-def test_external_hidden_album_change_invalidates_token(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_external_hidden_album_change_invalidates_token(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     original = editable(path, entry.file_id)
     with repository.engine.begin() as connection:
@@ -700,8 +698,8 @@ def test_external_hidden_album_change_invalidates_token(catalogue, tmp_path, ric
     assert GetTrack(repository).execute(entry.file_id).metadata.title == "Original"
 
 
-def test_deleted_record_has_distinct_error(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_deleted_record_has_distinct_error(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     original = editable(path, entry.file_id)
     with repository.engine.begin() as connection:
@@ -712,8 +710,8 @@ def test_deleted_record_has_distinct_error(catalogue, tmp_path, rich_metadata):
         )
 
 
-def test_missing_database_is_never_recreated(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_missing_database_is_never_recreated(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     original = editable(path, entry.file_id)
     repository.engine.dispose()
@@ -725,8 +723,8 @@ def test_missing_database_is_never_recreated(catalogue, tmp_path, rich_metadata)
     assert not path.exists()
 
 
-def test_writer_lock_failure_preserves_all_data(catalogue, tmp_path, rich_metadata):
-    path, repository = catalogue
+def test_writer_lock_failure_preserves_all_data(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     original = editable(path, entry.file_id)
     before = all_rows(repository)
@@ -743,9 +741,9 @@ def test_writer_lock_failure_preserves_all_data(catalogue, tmp_path, rich_metada
 
 
 def test_failure_in_relation_write_rolls_back_entities_and_track_changes(
-    catalogue, tmp_path, rich_metadata
+    catalog, tmp_path, rich_metadata
 ):
-    path, repository = catalogue
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
     original = editable(path, entry.file_id)
     with repository.engine.begin() as connection:
@@ -806,14 +804,12 @@ def test_legacy_read_and_noop_leave_database_intact_then_save_backs_up_and_migra
     assert list(tmp_path.glob("*.bak")) == backups
 
 
-def test_saved_catalogue_reopens_and_reimport_replaces_correction(
-    catalogue, tmp_path, rich_metadata
-):
-    path, repository = catalogue
+def test_saved_catalog_reopens_and_reimport_replaces_correction(catalog, tmp_path, rich_metadata):
+    path, repository = catalog
     entry = repository.save(rich_metadata, tmp_path, "01.flac")
-    edit(path, entry.file_id, title="Catalogue correction", artists=("Accept",))
+    edit(path, entry.file_id, title="Catalog correction", artists=("Accept",))
     reopened = editable(path, entry.file_id)
-    assert reopened.values.title == "Catalogue correction"
+    assert reopened.values.title == "Catalog correction"
     assert reopened.values.artists == ("Accept",)
     assert GetTrack(repository).execute(entry.file_id).metadata.raw_tags == rich_metadata.raw_tags
     imported = repository.save(rich_metadata, tmp_path, "01.flac")

@@ -19,7 +19,7 @@ from trackfolio.application.tag_write_errors import (
     TagPublishedError as TagPublishedError,
 )
 from trackfolio.application.tag_write_errors import (
-    TagWriteCancelled as TagWriteCancelled,
+    TagWriteCanceled as TagWriteCanceled,
 )
 from trackfolio.application.tag_write_errors import (
     TagWriteConflict as TagWriteConflict,
@@ -119,15 +119,15 @@ class TagFiles(Protocol):
 
     def reserve(self, items: tuple[WriteTarget, ...]) -> None: ...
 
-    def fingerprint(self, path: Path, cancelled: Callable[[], bool]) -> FileFingerprint: ...
+    def fingerprint(self, path: Path, canceled: Callable[[], bool]) -> FileFingerprint: ...
 
-    def check(self, item: TagWriteItem, cancelled: Callable[[], bool]) -> None: ...
+    def check(self, item: TagWriteItem, canceled: Callable[[], bool]) -> None: ...
 
     def journal(self, preview: TagWritePreview) -> TagJournal: ...
 
-    def backup(self, item: WriteTarget, path: Path, cancelled: Callable[[], bool]) -> None: ...
+    def backup(self, item: WriteTarget, path: Path, canceled: Callable[[], bool]) -> None: ...
 
-    def temporary(self, backup: Path, temporary: Path, cancelled: Callable[[], bool]) -> None: ...
+    def temporary(self, backup: Path, temporary: Path, canceled: Callable[[], bool]) -> None: ...
 
     def publish(self, item: WriteTarget, temporary: Path) -> None: ...
 
@@ -158,7 +158,7 @@ class PreviewTagWrites:
         self,
         request: TagWriteRequest,
         *,
-        is_cancelled: Callable[[], bool] = _never_cancel,
+        is_canceled: Callable[[], bool] = _never_cancel,
         on_progress: Callable[[TagWriteProgress], None] = _ignore_progress,
     ) -> TagWritePreview:
         if not request.file_ids or len(set(request.file_ids)) != len(request.file_ids):
@@ -173,8 +173,8 @@ class PreviewTagWrites:
         items: list[TagWriteItem] = []
         physical: dict[tuple[int, int], int] = {}
         for index, file_id in enumerate(request.file_ids):
-            if is_cancelled():
-                raise TagWriteCancelled("Preview cancelled.")
+            if is_canceled():
+                raise TagWriteCanceled("Preview canceled.")
             path = Path("")
             snapshot = None
             fingerprint = None
@@ -185,10 +185,10 @@ class PreviewTagWrites:
                 path = snapshot.library_root / snapshot.relative_path
                 path = self.files.resolve(snapshot)
                 on_progress(TagWriteProgress("reading", index, len(request.file_ids), path))
-                fingerprint = self.files.fingerprint(path, is_cancelled)
+                fingerprint = self.files.fingerprint(path, is_canceled)
                 key = fingerprint.device, fingerprint.inode
                 tags = self.codec.plan(path, snapshot, request)
-                if self.files.fingerprint(path, is_cancelled) != fingerprint:
+                if self.files.fingerprint(path, is_canceled) != fingerprint:
                     raise TagWriteConflict("The file changed while the preview was being prepared.")
                 if key in physical:
                     previous = physical[key]
@@ -221,7 +221,7 @@ class PreviewTagWrites:
                     cast(TagItemState, state),
                     tags.error or "",
                 )
-            except TagWriteCancelled:
+            except TagWriteCanceled:
                 raise
             except Exception as exc:
                 item = TagWriteItem(
@@ -271,7 +271,7 @@ class WriteTagWrites:
         self.cover_sources = cover_sources
 
     def _check_cover(
-        self, preview: TagWritePreview, item: TagWriteItem, cancelled: Callable[[], bool]
+        self, preview: TagWritePreview, item: TagWriteItem, canceled: Callable[[], bool]
     ) -> None:
         if self.cover_sources is None or item.file_id in preview.request.cover_skipped_ids:
             return
@@ -283,7 +283,7 @@ class WriteTagWrites:
                     or item.path.parent != folder.path
                 ):
                     raise TagWriteConflict("The library changed during cover selection.")
-                self.cover_sources.check(folder, item.tags.cover if item.tags else None, cancelled)
+                self.cover_sources.check(folder, item.tags.cover if item.tags else None, canceled)
                 return
 
     def _check_catalog(self, preview: TagWritePreview) -> None:
@@ -299,7 +299,7 @@ class WriteTagWrites:
         preview: TagWritePreview,
         selected_ids: tuple[int, ...],
         *,
-        is_cancelled: Callable[[], bool] = _never_cancel,
+        is_canceled: Callable[[], bool] = _never_cancel,
         on_progress: Callable[[TagWriteProgress], None] = _ignore_progress,
     ) -> TagWriteReport:
         eligible = {item.file_id for item in preview.items if item.state == "ready"}
@@ -313,11 +313,11 @@ class WriteTagWrites:
             raise TagWriteError("Select writable files from the preview.")
         if self.files.identity(preview.request.database_path) != preview.catalog_identity:
             raise TagWriteConflict("The catalog was replaced. Prepare another preview.")
-        if is_cancelled():
+        if is_canceled():
             return TagWriteReport(
                 preview.operation_id,
                 tuple(TagWriteResult(i.file_id, i.path, "pending") for i in preview.items),
-                cancelled=True,
+                canceled=True,
                 nfo_results=tuple(
                     AlbumNfoResult(item.path, "pending") for item in preview.nfo_items
                 ),
@@ -352,7 +352,7 @@ class WriteTagWrites:
                     )
                 )
                 continue
-            if is_cancelled() or fatal:
+            if is_canceled() or fatal:
                 results.append(TagWriteResult(item.file_id, item.path, "pending"))
                 continue
             assert item.snapshot is not None and item.tags is not None
@@ -363,8 +363,8 @@ class WriteTagWrites:
             try:
                 self._check_catalog(preview)
                 self.catalog.check(preview.request.database_path, item.snapshot)
-                self.files.check(item, is_cancelled)
-                self._check_cover(preview, item, is_cancelled)
+                self.files.check(item, is_canceled)
+                self._check_cover(preview, item, is_canceled)
                 if (
                     item.tags.cover is not None
                     and not item.tags.cover_changed
@@ -391,25 +391,25 @@ class WriteTagWrites:
                     )
                     continue
                 on_progress(TagWriteProgress("backup", index, len(preview.items), item.path))
-                self.files.backup(item, backup, is_cancelled)
+                self.files.backup(item, backup, is_canceled)
                 backed_up = True
                 journal.record(item, "backup_verified")
-                self.files.temporary(backup, temporary, is_cancelled)
+                self.files.temporary(backup, temporary, is_canceled)
                 on_progress(TagWriteProgress("writing", index, len(preview.items), item.path))
                 observed = self.codec.write_verified(backup, temporary, item.tags)
-                after = self.files.fingerprint(temporary, is_cancelled)
+                after = self.files.fingerprint(temporary, is_canceled)
                 journal.record(
                     item,
                     "temporary_verified",
                     after_hash=after.sha256,
                     temporary_identity=(after.device, after.inode),
                 )
-                if is_cancelled():
-                    raise TagWriteCancelled("Cancelled before publishing the file.")
+                if is_canceled():
+                    raise TagWriteCanceled("Canceled before publishing the file.")
                 self._check_catalog(preview)
                 self.catalog.check(preview.request.database_path, item.snapshot)
-                self.files.check(item, is_cancelled)
-                self._check_cover(preview, item, is_cancelled)
+                self.files.check(item, is_canceled)
+                self._check_cover(preview, item, is_canceled)
                 journal.record(item, "publishing", after_hash=after.sha256)
                 # Once published, always record the outcome even if cancellation arrives.
                 self.files.publish(item, temporary)
@@ -441,7 +441,7 @@ class WriteTagWrites:
                     "catalog_pending"
                     if published
                     else "pending"
-                    if isinstance(exc, TagWriteCancelled)
+                    if isinstance(exc, TagWriteCanceled)
                     else "conflict"
                     if isinstance(exc, TagWriteConflict)
                     else "failed"
@@ -476,20 +476,20 @@ class WriteTagWrites:
         nfo_results: tuple[AlbumNfoResult, ...] = ()
         if self.nfo_writer is not None:
             nfo_results, fatal = self.nfo_writer.execute(
-                preview, tuple(results), journal, is_cancelled, on_progress, fatal
+                preview, tuple(results), journal, is_canceled, on_progress, fatal
             )
         report = TagWriteReport(
-            preview.operation_id, tuple(results), journal.path, is_cancelled(), fatal, nfo_results
+            preview.operation_id, tuple(results), journal.path, is_canceled(), fatal, nfo_results
         )
         report = _cover_results(report, preview)
         try:
             journal.finish(report)
         except Exception as exc:
             report = replace(report, fatal_error=f"Could not close the report: {exc}")
-        if is_cancelled():
-            report = replace(report, cancelled=True)
+        if is_canceled():
+            report = replace(report, canceled=True)
         if (
-            not report.cancelled
+            not report.canceled
             and not report.fatal_error
             and all(item.state in ("confirmed", "unchanged") for item in report.results)
             and all(item.state in ("updated", "unchanged", "absent") for item in report.nfo_results)
@@ -539,15 +539,15 @@ class ReviewTagWrites:
         path: Path,
         *,
         reconcile: bool = False,
-        is_cancelled: Callable[[], bool] = _never_cancel,
+        is_canceled: Callable[[], bool] = _never_cancel,
     ) -> TagWriteReport:
         journal = self.files.load_journal(path)
         preview = journal.preview
         results = []
         for item in preview.items:
-            if is_cancelled():
+            if is_canceled():
                 results.append(
-                    TagWriteResult(item.file_id, item.path, "pending", "Review cancelled.")
+                    TagWriteResult(item.file_id, item.path, "pending", "Review canceled.")
                 )
                 continue
             state = journal.state(item.file_id)
@@ -565,7 +565,7 @@ class ReviewTagWrites:
                 )
                 continue
             try:
-                current = self.files.fingerprint(item.path, is_cancelled)
+                current = self.files.fingerprint(item.path, is_canceled)
                 if state.after_hash and current.sha256 == state.after_hash:
                     if reconcile:
                         if (
@@ -637,19 +637,19 @@ class ReviewTagWrites:
                     TagWriteResult(
                         item.file_id,
                         item.path,
-                        "pending" if isinstance(exc, TagWriteCancelled) else "conflict",
+                        "pending" if isinstance(exc, TagWriteCanceled) else "conflict",
                         str(exc),
                         available_backup,
                     )
                 )
-        nfo_results = review_nfos(preview, journal, self.files, is_cancelled, reconcile)
+        nfo_results = review_nfos(preview, journal, self.files, is_canceled, reconcile)
         report = _cover_results(
             TagWriteReport(
-                preview.operation_id, tuple(results), path, is_cancelled(), nfo_results=nfo_results
+                preview.operation_id, tuple(results), path, is_canceled(), nfo_results=nfo_results
             ),
             preview,
         )
-        if reconcile and not report.cancelled:
+        if reconcile and not report.canceled:
             # Conflicts must remain discoverable instead of becoming silently closed.
             if any(item.state == "conflict" for item in results):
                 report = replace(report, fatal_error="There are conflicts requiring manual review.")
@@ -683,7 +683,7 @@ class TagWriteService:
         database: Path,
         file_ids: tuple[int, ...],
         *,
-        is_cancelled: Callable[[], bool] = _never_cancel,
+        is_canceled: Callable[[], bool] = _never_cancel,
         on_progress: Callable[[TagWriteProgress], None] = _ignore_progress,
     ) -> CoverDiscovery:
         if self.cover_sources is None:
@@ -694,7 +694,7 @@ class TagWriteService:
             self.cover_sources,
             database,
             file_ids,
-            is_cancelled,
+            is_canceled,
             on_progress,
         )
 
@@ -703,7 +703,7 @@ class TagWriteService:
         database: Path,
         file_ids: tuple[int, ...],
         *,
-        is_cancelled: Callable[[], bool] = _never_cancel,
+        is_canceled: Callable[[], bool] = _never_cancel,
         on_progress: Callable[[TagWriteProgress], None] = _ignore_progress,
         cover_discovery: CoverDiscovery | None = None,
         cover_choices: tuple[CoverChoice, ...] = (),
@@ -714,7 +714,7 @@ class TagWriteService:
             cover_errors: dict[int, str] = {}
             if self.cover_sources is not None:
                 discovery = cover_discovery or self.discover_covers(
-                    database, file_ids, is_cancelled=is_cancelled, on_progress=on_progress
+                    database, file_ids, is_canceled=is_canceled, on_progress=on_progress
                 )
                 if (
                     discovery.database_path != database
@@ -731,13 +731,13 @@ class TagWriteService:
                     ):
                         raise TagWriteConflict("The library changed during cover selection.")
                 covers, skipped, cover_errors = resolve_covers(
-                    discovery, cover_choices, self.cover_sources, is_cancelled
+                    discovery, cover_choices, self.cover_sources, is_canceled
                 )
                 request = replace(request, covers=covers, cover_skipped_ids=skipped)
             preview = self.previewer.execute(
-                request, is_cancelled=is_cancelled, on_progress=on_progress
+                request, is_canceled=is_canceled, on_progress=on_progress
             )
-            # The catalogue exposes the first USLT text. Update that same version,
+            # The catalog exposes the first USLT text. Update that same version,
             # preserving the remaining languages without requiring another UI choice.
             lyrics = tuple(
                 (item.file_id, item.tags.lyrics_keys[0])
@@ -749,7 +749,7 @@ class TagWriteService:
             if lyrics:
                 preview = self.previewer.execute(
                     replace(request, lyrics_keys=lyrics),
-                    is_cancelled=is_cancelled,
+                    is_canceled=is_canceled,
                     on_progress=on_progress,
                 )
             if self.nfo_writer is not None:
@@ -757,7 +757,7 @@ class TagWriteService:
                     preview,
                     nfo_items=self.nfo_writer.prepare(
                         preview,
-                        is_cancelled,
+                        is_canceled,
                         on_progress,
                     ),
                 )
@@ -772,15 +772,15 @@ class TagWriteService:
                         for item in preview.items
                     ),
                 )
-        except TagWriteCancelled:
-            return TagWriteReport(uuid4().hex, (), cancelled=True)
+        except TagWriteCanceled:
+            return TagWriteReport(uuid4().hex, (), canceled=True)
         ready = tuple(item.file_id for item in preview.items if item.state == "ready")
         if ready or any(item.state not in ("absent", "unchanged") for item in preview.nfo_items):
             return self.writer.execute(
-                preview, ready, is_cancelled=is_cancelled, on_progress=on_progress
+                preview, ready, is_canceled=is_canceled, on_progress=on_progress
             )
         nfo_results = (
-            self.nfo_writer.unchanged_results(preview, is_cancelled)
+            self.nfo_writer.unchanged_results(preview, is_canceled)
             if self.nfo_writer is not None
             else ()
         )
@@ -800,7 +800,7 @@ class TagWriteService:
                     )
                     for item in preview.items
                 ),
-                cancelled=is_cancelled(),
+                canceled=is_canceled(),
                 nfo_results=nfo_results,
             ),
             preview,

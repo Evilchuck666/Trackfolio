@@ -18,7 +18,7 @@ Clicking **Write tags** searches for `.jpg`, `.jpeg` and `.png` files in each so
 | One | Embed automatically, replacing the previous front cover |
 | Multiple | Open **Choose covers** with name, dimensions and preview; require one choice per folder or **Keep current cover** |
 
-All choices are completed before publishing music or NFO. Cancelling the selector cancels the entire attempt; retry is available. The choice is shared by target songs in the folder without writing unselected songs.
+All choices are completed before publishing music or NFO. Canceling the selector cancels the entire attempt; retry is available. The choice is shared by target songs in the folder without writing unselected songs.
 
 The chosen cover is copied with its original bytes and format, without conversion or source modification. JPEG/PNG up to **15 MiB** is supported. Invalid, unreadable or oversized images block that folder's songs; other folders can continue. Source or inventory changes cause an issue and require another attempt. Internal links and linked images are not followed; imported-root aliases are accepted.
 

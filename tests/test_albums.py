@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 import pytest
-from test_catalog_edit import catalogue as catalogue
+from test_catalog_edit import catalog as catalog
 from test_catalog_edit import edit, editable, patch
 from test_catalog_edit import rich_metadata as rich_metadata
 
@@ -21,8 +21,8 @@ def albums(path):
         session.close()
 
 
-def test_multidisc_compilation_is_grouped_and_tracks_are_sorted(catalogue, rich_metadata, tmp_path):
-    path, repository = catalogue
+def test_multidisc_compilation_is_grouped_and_tracks_are_sorted(catalog, rich_metadata, tmp_path):
+    path, repository = catalog
     for disc, number, artist in (
         (2, 2, "Second"),
         (1, 2, "Other"),
@@ -51,8 +51,8 @@ def test_multidisc_compilation_is_grouped_and_tracks_are_sorted(catalogue, rich_
 @pytest.mark.parametrize(
     "difference", ["folder", "library", "year", "artists", "date", "unnumbered-disc", "wrong-disc"]
 )
-def test_different_editions_are_not_merged(catalogue, rich_metadata, tmp_path, difference):
-    path, repository = catalogue
+def test_different_editions_are_not_merged(catalog, rich_metadata, tmp_path, difference):
+    path, repository = catalog
     repository.save(rich_metadata, tmp_path, "Album/CD 1/one.flac")
     root, relative, metadata = (
         tmp_path,
@@ -77,8 +77,8 @@ def test_different_editions_are_not_merged(catalogue, rich_metadata, tmp_path, d
     assert len(albums(path)) == 2
 
 
-def test_missing_album_artists_does_not_split_a_compilation(catalogue, rich_metadata, tmp_path):
-    path, repository = catalogue
+def test_missing_album_artists_does_not_split_a_compilation(catalog, rich_metadata, tmp_path):
+    path, repository = catalog
     for number, artist in enumerate(("First", "Second"), 1):
         repository.save(
             replace(rich_metadata, album_artists=(), artists=(artist,), track_number=number),
@@ -90,9 +90,9 @@ def test_missing_album_artists_does_not_split_a_compilation(catalogue, rich_meta
 
 
 def test_album_common_edits_preserve_track_artists_and_other_editions(
-    catalogue, rich_metadata, tmp_path
+    catalog, rich_metadata, tmp_path
 ):
-    path, repository = catalogue
+    path, repository = catalog
     entries = tuple(
         repository.save(
             replace(rich_metadata, artists=(artist,), track_number=number),
@@ -121,8 +121,8 @@ def test_album_common_edits_preserve_track_artists_and_other_editions(
     assert len(albums(path)) == 2
 
 
-def test_album_edit_conflict_rolls_back_every_track(catalogue, rich_metadata, tmp_path):
-    path, repository = catalogue
+def test_album_edit_conflict_rolls_back_every_track(catalog, rich_metadata, tmp_path):
+    path, repository = catalog
     entries = tuple(
         repository.save(rich_metadata, tmp_path, f"Album/{number}.flac") for number in (1, 2)
     )
@@ -142,7 +142,7 @@ def test_album_edit_conflict_rolls_back_every_track(catalogue, rich_metadata, tm
 
 @pytest.mark.parametrize("kind", ["flac", "mp3"])
 def test_album_artist_names_round_trip_in_audio_without_touching_track_artists(
-    catalogue, tmp_path, kind
+    catalog, tmp_path, kind
 ):
     from test_tag_write import make_source
 
@@ -152,7 +152,7 @@ def test_album_artist_names_round_trip_in_audio_without_touching_track_artists(
     from trackfolio.infrastructure.tag_write_catalog import SqliteTagCatalog
     from trackfolio.infrastructure.tag_write_files import FileTagAccess
 
-    database, repository = catalogue
+    database, repository = catalog
     source = make_source(tmp_path, kind)
     entry = repository.save(read_metadata(source), source.parent, source.name)
     old_artists = read_metadata(source).artists

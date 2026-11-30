@@ -1,4 +1,4 @@
-"""Real FLAC/MP3 cover publication, source selection and catalogue observations."""
+"""Real FLAC/MP3 cover publication, source selection and catalog observations."""
 
 import json
 from dataclasses import replace
@@ -161,7 +161,7 @@ def test_skip_preserves_cover_and_allows_other_tags(setup_tags, tmp_path):
     assert "<thumb>old.jpg</thumb>" in nfo.read_text(encoding="utf-8")
 
 
-def test_catalogue_only_refresh_does_not_replace_audio(setup_tags, tmp_path):
+def test_catalog_only_refresh_does_not_replace_audio(setup_tags, tmp_path):
     database, repository, _, _, _ = setup_tags
     source = make_source(tmp_path, "flac")
     entry = repository.save(
@@ -354,7 +354,7 @@ def test_album_jpg_fallback_cannot_mask_a_failed_embedding(setup_tags, tmp_path,
     assert report.results[0].backup_path.is_file()
 
 
-def test_catalogue_pending_cover_is_reconciled_from_journal_without_source(
+def test_catalog_pending_cover_is_reconciled_from_journal_without_source(
     setup_tags, tmp_path, monkeypatch
 ):
     database, repository, catalog, _, files = setup_tags
@@ -389,8 +389,8 @@ def test_cancel_before_discovery_writes_nothing(setup_tags, tmp_path):
     entry = repository.save(read_metadata(source), source.parent, source.name)
     (source.parent / "front.png").write_bytes(png(4, 3))
     before = source.read_bytes()
-    report = service_for(setup_tags).execute(database, (entry.file_id,), is_cancelled=lambda: True)
-    assert report.cancelled and source.read_bytes() == before
+    report = service_for(setup_tags).execute(database, (entry.file_id,), is_canceled=lambda: True)
+    assert report.canceled and source.read_bytes() == before
     assert not files.journal_root.exists()
 
 
@@ -551,7 +551,7 @@ def test_root_alias_target_change_during_selection_does_not_write_either_album(
     assert not files.journal_root.exists()
 
 
-def test_no_sidecar_does_not_embed_catalogue_or_nfo_artwork(setup_tags, tmp_path):
+def test_no_sidecar_does_not_embed_catalog_or_nfo_artwork(setup_tags, tmp_path):
     from trackfolio.domain.metadata import Artwork
 
     database, repository, _, _, _ = setup_tags

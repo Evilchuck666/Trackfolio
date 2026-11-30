@@ -19,14 +19,14 @@ class FileSystemAudioScanner:
     def scan(
         self,
         root: Path,
-        is_cancelled: Callable[[], bool],
+        is_canceled: Callable[[], bool],
         on_discovered: Callable[[int], None],
     ) -> ScanResult:
         sources: list[AudioSource] = []
         issues: list[ImportIssue] = []
         directories = [root]
         while directories:
-            if is_cancelled():
+            if is_canceled():
                 return ScanResult(tuple(sources), tuple(issues), completed=False)
             directory = directories.pop()
             try:
@@ -43,7 +43,7 @@ class FileSystemAudioScanner:
                 continue
             children: list[Path] = []
             for entry in entries:
-                if is_cancelled():
+                if is_canceled():
                     return ScanResult(tuple(sources), tuple(issues), completed=False)
                 path = Path(entry.path)
                 try:

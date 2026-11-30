@@ -58,7 +58,7 @@ _COVER_STATES = {
 
 
 def report_text(report: TagWriteReport) -> str:
-    lines = ["Tag writing" + (" · Cancelled" if report.cancelled else "")]
+    lines = ["Tag writing" + (" · Canceled" if report.canceled else "")]
     if report.fatal_error:
         lines.append(report.fatal_error)
     for item in report.results:
@@ -217,7 +217,7 @@ class TagWriteDialog(QDialog):
     def set_report(self, report: TagWriteReport, *, offer_report: bool = True) -> None:
         self._report = report
         self._completed = (
-            not report.cancelled
+            not report.canceled
             and not report.fatal_error
             and {item.file_id for item in report.results} == set(self.file_ids)
             and all(item.state in ("confirmed", "unchanged") for item in report.results)
@@ -247,7 +247,7 @@ class TagWriteDialog(QDialog):
                 self.output.appendPlainText(f"Backup: {nfo.backup_path}")
         written = sum(item.state in ("confirmed", "catalog_pending") for item in report.results)
         self.summary.setText(
-            f"{'Writing cancelled' if report.cancelled else 'Writing complete'} · "
+            f"{'Writing canceled' if report.canceled else 'Writing complete'} · "
             f"{written} files written."
             + (
                 f" {sum(n.state == 'updated' for n in report.nfo_results)} NFO files updated."
@@ -268,7 +268,7 @@ class TagWriteDialog(QDialog):
             )
             or any(
                 item.state in ("failed", "conflict")
-                or (item.state == "pending" and not report.cancelled)
+                or (item.state == "pending" and not report.canceled)
                 for item in report.nfo_results
             )
         ):

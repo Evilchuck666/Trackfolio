@@ -32,7 +32,7 @@ Batch editing was added later: select multiple `file_id` values and apply album,
 - Validate numbers in the core as well as aiding GUI input. Reject nonnumeric text, fractions, zero and negatives. Permit number-only or total-only values. When both exist, require number ≤ total when changing that pair; existing inconsistency does not block unrelated corrections.
 - Deduplicate exact artist/genre names, retaining first position. Do not normalize case or add fuzzy identity matching.
 - Use list controls for artists/genres with add/remove/reorder. Each entry is a full name; commas/semicolons can belong to names and are not separators.
-- Preparing/cancelling a draft does not write data or upgrade schema. Saving unchanged values does not open a writer.
+- Preparing/canceling a draft does not write data or upgrade schema. Saving unchanged values does not open a writer.
 
 ## 2. Qt-independent contracts and use cases
 

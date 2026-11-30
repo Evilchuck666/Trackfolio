@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from trackfolio.application.tag_write_errors import (
-    TagWriteCancelled,
+    TagWriteCanceled,
     TagWriteConflict,
     TagWriteError,
 )
@@ -27,15 +27,15 @@ if TYPE_CHECKING:
 
 class CoverSources(Protocol):
     def scan(
-        self, root: Path, folder: Path, cancelled: Callable[[], bool]
+        self, root: Path, folder: Path, canceled: Callable[[], bool]
     ) -> tuple[CoverCandidate, ...]: ...
 
     def read(
-        self, root: Path, candidate: CoverCandidate, cancelled: Callable[[], bool]
+        self, root: Path, candidate: CoverCandidate, canceled: Callable[[], bool]
     ) -> CoverImage: ...
 
     def check(
-        self, folder: CoverFolder, image: CoverImage | None, cancelled: Callable[[], bool]
+        self, folder: CoverFolder, image: CoverImage | None, canceled: Callable[[], bool]
     ) -> None: ...
 
 
@@ -51,15 +51,15 @@ def discover_covers(
     sources: CoverSources,
     database: Path,
     file_ids: tuple[int, ...],
-    cancelled: Callable[[], bool],
+    canceled: Callable[[], bool],
     progress: Callable[[TagWriteProgress], None],
 ) -> CoverDiscovery:
     identity = files.identity(database)
     snapshots: list[TagCatalogSnapshot] = []
     groups: dict[tuple[Path, Path], list[int]] = {}
     for index, file_id in enumerate(file_ids):
-        if cancelled():
-            raise TagWriteCancelled("Cover scan cancelled.")
+        if canceled():
+            raise TagWriteCanceled("Cover scan canceled.")
         progress(TagWriteProgress("cover_discovery", index, len(file_ids)))
         snapshot = catalog.snapshot(database, file_id)
         snapshots.append(snapshot)
@@ -67,12 +67,12 @@ def discover_covers(
         groups.setdefault((snapshot.library_root.resolve(), folder), []).append(file_id)
     folders = []
     for (root, folder), ids in sorted(groups.items()):
-        if cancelled():
-            raise TagWriteCancelled("Cover scan cancelled.")
+        if canceled():
+            raise TagWriteCanceled("Cover scan canceled.")
         try:
-            candidates = sources.scan(root, folder, cancelled)
+            candidates = sources.scan(root, folder, canceled)
             folders.append(CoverFolder(folder, root, tuple(ids), candidates))
-        except TagWriteCancelled:
+        except TagWriteCanceled:
             raise
         except Exception as exc:
             folders.append(CoverFolder(folder, root, tuple(ids), error=str(exc)))
@@ -85,7 +85,7 @@ def resolve_covers(
     discovery: CoverDiscovery,
     choices: tuple[CoverChoice, ...],
     sources: CoverSources,
-    cancelled: Callable[[], bool],
+    canceled: Callable[[], bool],
 ) -> tuple[tuple[tuple[int, CoverImage], ...], tuple[int, ...], dict[int, str]]:
     if len({choice.folder for choice in choices}) != len(choices):
         raise TagWriteError("There are duplicate cover choices.")
@@ -100,8 +100,8 @@ def resolve_covers(
     skipped: list[int] = []
     errors: dict[int, str] = {}
     for folder in discovery.folders:
-        if cancelled():
-            raise TagWriteCancelled("Cover selection cancelled.")
+        if canceled():
+            raise TagWriteCanceled("Cover selection canceled.")
         try:
             if folder.error:
                 raise TagWriteError(folder.error)
@@ -117,11 +117,11 @@ def resolve_covers(
                     raise TagWriteConflict("The chosen image no longer belongs to this folder.")
             elif len(folder.candidates) == 1:
                 candidate = folder.candidates[0]
-            sources.check(folder, None, cancelled)
+            sources.check(folder, None, canceled)
             if candidate is not None:
-                image = sources.read(folder.library_root, candidate, cancelled)
+                image = sources.read(folder.library_root, candidate, canceled)
                 images.extend((file_id, image) for file_id in folder.file_ids)
-        except TagWriteCancelled:
+        except TagWriteCanceled:
             raise
         except Exception as exc:
             errors.update((file_id, str(exc)) for file_id in folder.file_ids)

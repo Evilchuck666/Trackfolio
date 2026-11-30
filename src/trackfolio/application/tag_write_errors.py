@@ -9,7 +9,7 @@ class TagWriteConflict(TagWriteError):
     pass
 
 
-class TagWriteCancelled(TagWriteError):
+class TagWriteCanceled(TagWriteError):
     pass
 
 

@@ -78,7 +78,7 @@ Without `--database`, create/update `data/database.tfo`. Explicit paths, includi
 
 ## Upgrade an older catalog
 
-The current revision is `003_instrumental`, which adds `tracks.instrumental` (default 0). The GUI reads `001_initial` and `002_unique_artists` without modifying them; their songs appear as not instrumental. Importing or saving edits creates a consistent SQLite backup and migrates before writing. Preparing/cancelling drafts, saving without changes, validating import forms or importing folders without valid audio do not trigger this upgrade.
+The current revision is `003_instrumental`, which adds `tracks.instrumental` (default 0). The GUI reads `001_initial` and `002_unique_artists` without modifying them; their songs appear as not instrumental. Importing or saving edits creates a consistent SQLite backup and migrates before writing. Preparing/canceling drafts, saving without changes, validating import forms or importing folders without valid audio do not trigger this upgrade.
 
 To consolidate artists without rereading music, close other catalog-writing applications and run:
 

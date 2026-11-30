@@ -1,4 +1,4 @@
-"""Artist browsing through the real catalogue worker and existing album navigation."""
+"""Artist browsing through the real catalog worker and existing album navigation."""
 
 import pytest
 

@@ -124,7 +124,7 @@ def test_gui_lists_songs_immediately_and_writes_all_saved_fields(qt_app, setup_t
         teardown(window, controller)
 
 
-def test_catalogue_action_writes_every_saved_song_including_new_unlisted_entries(
+def test_catalog_action_writes_every_saved_song_including_new_unlisted_entries(
     qt_app, setup_tags, tmp_path
 ):
     database, repository, _, _, files = setup_tags
@@ -171,7 +171,7 @@ def test_catalogue_action_writes_every_saved_song_including_new_unlisted_entries
         teardown(window, controller)
 
 
-def test_catalogue_action_is_available_without_selecting_a_song(qt_app, setup_tags, tmp_path):
+def test_catalog_action_is_available_without_selecting_a_song(qt_app, setup_tags, tmp_path):
     _, repository, _, _, _ = setup_tags
     source = make_source(tmp_path, "flac")
     entry = repository.save(read_metadata(source), source.parent, source.name)
@@ -190,7 +190,7 @@ def test_catalogue_action_is_available_without_selecting_a_song(qt_app, setup_ta
         teardown(window, controller)
 
 
-def test_catalogue_action_is_disabled_without_a_nonempty_catalogue(qt_app, setup_tags):
+def test_catalog_action_is_disabled_without_a_nonempty_catalog(qt_app, setup_tags):
     database, _, catalog, codec, files = setup_tags
     window = MainWindow()
     window.views.setCurrentWidget(window.splitter)
@@ -209,7 +209,7 @@ def test_catalogue_action_is_disabled_without_a_nonempty_catalogue(qt_app, setup
 
 
 @pytest.mark.parametrize("close_while_loading", [False, True])
-def test_catalogue_list_loading_error_and_close_are_safe(
+def test_catalog_list_loading_error_and_close_are_safe(
     qt_app, setup_tags, tmp_path, monkeypatch, close_while_loading
 ):
     _, repository, _, _, files = setup_tags
@@ -225,7 +225,7 @@ def test_catalogue_list_loading_error_and_close_are_safe(
         assert release.wait(5)
         if close_while_loading:
             return read()
-        raise OSError("Catalogue listing failed")
+        raise OSError("Catalog listing failed")
 
     monkeypatch.setattr(controller._session, "list_summaries", load)
     closed = QSignalSpy(window.closing)
@@ -240,7 +240,7 @@ def test_catalogue_list_loading_error_and_close_are_safe(
         if close_while_loading:
             wait_until(qt_app, lambda: closed.count() == 1)
         else:
-            assert "Catalogue listing failed" in window.error_label.text()
+            assert "Catalog listing failed" in window.error_label.text()
             assert window.write_all_tags_button.isEnabled()
         assert controller._tag_dialog is None
         assert source.read_bytes() == original and not files.journal_root.exists()
@@ -411,7 +411,7 @@ def test_preparation_error_offers_a_report_without_touching_audio(
     edit(database, entry.file_id, title="Modified")
 
     def unavailable(_database):
-        raise OSError("Catalogue unavailable")
+        raise OSError("Catalog unavailable")
 
     monkeypatch.setattr(catalog, "prepare", unavailable)
     window, controller = open_window(qt_app, setup_tags, entry)
@@ -419,7 +419,7 @@ def test_preparation_error_offers_a_report_without_touching_audio(
         dialog = open_dialog(qt_app, window, controller)
         QTest.mouseClick(dialog.write_button, Qt.MouseButton.LeftButton)
         wait_until(qt_app, lambda: dialog._error_popup is not None and not controller._tag_running)
-        assert "Catalogue unavailable" in dialog.output.toPlainText()
+        assert "Catalog unavailable" in dialog.output.toPlainText()
         assert source.read_bytes() == original and not files.journal_root.exists()
         assert any(button.text() == "Save report…" for button in dialog._error_popup.buttons())
         assert dialog.write_button.isEnabled()
@@ -465,7 +465,7 @@ def test_window_close_during_tag_write_cancels_cooperatively(
 
 @pytest.mark.parametrize("answer", ["Cancel", "Discard", "Save"])
 @pytest.mark.parametrize("all_catalog", [False, True])
-def test_write_action_resolves_unsaved_catalogue_draft(
+def test_write_action_resolves_unsaved_catalog_draft(
     qt_app, setup_tags, tmp_path, monkeypatch, answer, all_catalog
 ):
     from PySide6.QtWidgets import QMessageBox
@@ -526,7 +526,7 @@ def test_cancel_button_uses_the_current_operation_cancellation(
         assert controller._tag_cancel.is_set()
         release.set()
         wait_until(qt_app, lambda: bool(reports) and not controller._tag_running)
-        assert reports[0].cancelled and source.read_bytes() == original
+        assert reports[0].canceled and source.read_bytes() == original
         assert window.isVisible() and controller._tag_dialog is None
     finally:
         release.set()
@@ -573,7 +573,7 @@ def test_cover_selection_happens_before_publication_and_refreshes_detail(
             QTest.mouseClick(ok, Qt.MouseButton.LeftButton)
         wait_until(qt_app, lambda: bool(reports) and not controller._tag_running)
         if action in ("close", "cancel"):
-            assert reports[0].cancelled
+            assert reports[0].canceled
             assert source.read_bytes() == original and not files.journal_root.exists()
             if action == "cancel":
                 assert dialog.write_button.isEnabled()

@@ -525,7 +525,7 @@ def test_unsaved_guard_continues_requested_action_after_save_or_discard(
             engine = create_engine(other)
             try:
                 SqliteCatalogRepository(engine).save(
-                    replace(first.metadata, title="Other catalogue"),
+                    replace(first.metadata, title="Other catalog"),
                     tmp_path / "other music",
                     "other.flac",
                 )
@@ -534,7 +534,7 @@ def test_unsaved_guard_continues_requested_action_after_save_or_discard(
             controller.open_database(other)
             wait_until(
                 qt_app,
-                lambda: window.fields["title"].text() == "Other catalogue" and not controller._jobs,
+                lambda: window.fields["title"].text() == "Other catalog" and not controller._jobs,
             )
             assert not finished
             assert controller._session.database_path == other
@@ -771,16 +771,14 @@ def test_late_suggestions_do_not_replace_latest_choices_or_dirty_draft(qt_app, e
         teardown(window, controller)
 
 
-def test_old_catalogue_snapshot_cannot_replace_draft_in_new_catalogue(
-    qt_app, edit_catalog, tmp_path
-):
+def test_old_catalog_snapshot_cannot_replace_draft_in_new_catalog(qt_app, edit_catalog, tmp_path):
     database, first, _second = edit_catalog
     other = tmp_path / "Other catálogo %.tfo"
     migrate_database(other)
     engine = create_engine(other)
     try:
         entry = SqliteCatalogRepository(engine).save(
-            replace(first.metadata, title="Other catalogue"),
+            replace(first.metadata, title="Other catalog"),
             tmp_path / "other missing music",
             "other.flac",
         )
@@ -798,18 +796,18 @@ def test_old_catalogue_snapshot_cannot_replace_draft_in_new_catalogue(
         wait_until(qt_app, gate.started.is_set)
         gate.delay_file = None
         controller.open_database(other)
-        wait_until(qt_app, lambda: window.fields["title"].text() == "Other catalogue")
+        wait_until(qt_app, lambda: window.fields["title"].text() == "Other catalog")
         controller.start_edit()
         wait_until(qt_app, lambda: edits == [entry.file_id])
-        replace_text(window.fields["title"], "New catalogue draft")
+        replace_text(window.fields["title"], "New catalog draft")
         gate.release.set()
         wait_until(qt_app, lambda: not controller._jobs)
         assert controller._edit_path == other
-        assert window.fields["title"].text() == "New catalogue draft"
+        assert window.fields["title"].text() == "New catalog draft"
         assert window.edit_dirty()
         assert edits == [entry.file_id]
         assert read_entry(database, first.file_id).metadata.title == "Original"
-        assert read_entry(other, entry.file_id).metadata.title == "Other catalogue"
+        assert read_entry(other, entry.file_id).metadata.title == "Other catalog"
     finally:
         gate.release.set()
         teardown(window, controller)
@@ -877,7 +875,7 @@ def test_refresh_started_before_edit_cannot_replace_draft_or_prompt_navigation(
         teardown(window, controller)
 
 
-def test_save_observer_opening_catalogue_supersedes_earlier_navigation_continuation(
+def test_save_observer_opening_catalog_supersedes_earlier_navigation_continuation(
     qt_app, edit_catalog, tmp_path, monkeypatch
 ):
     database, first, _second = edit_catalog

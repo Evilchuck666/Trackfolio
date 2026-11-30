@@ -512,7 +512,7 @@ jobs:
               reader.close()
           assert snapshot is not None and snapshot.values.artists == ("Accept",)
           edited = UpdateCatalogTrack(edit_factory).execute(target, snapshot, TrackEditPatch((
-              FieldChange("title", "Core catalogue correction"),
+              FieldChange("title", "Core catalog correction"),
               FieldChange("artists", ("Abbath",)),
           )))
           assert edited is not None
@@ -520,7 +520,7 @@ jobs:
           try:
               persisted = GetEditableTrack(reader).execute(first.file_id)
               assert persisted is not None
-              assert persisted.values.title == "Core catalogue correction"
+              assert persisted.values.title == "Core catalog correction"
               assert persisted.values.artists == ("Abbath",)
           finally:
               reader.close()

@@ -1,4 +1,4 @@
-"""Group album editions by credited artists without changing catalogue data."""
+"""Group album editions by credited artists without changing catalog data."""
 
 from trackfolio.domain.album import Album
 

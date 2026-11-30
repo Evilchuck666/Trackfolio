@@ -24,7 +24,7 @@ Search only the audio folder, without traversing subfolders or parents. Neither 
 4. For catalogs with many folders, collect choices in one folder-organized dialog. Do not ask per song or block the worker waiting for Qt.
 5. Confirm choices and prepare text, image and NFO writing. Revalidate inventory and selected files before publication.
 
-Cancelling or closing the selector cancels the whole attempt before backups or music/NFO publication. Retry remains available from the main dialog. During scanning and publication, **Close** retains existing cooperative cancellation. Cover choices apply to that attempt only; no implicit preferences are saved for future operations.
+Canceling or closing the selector cancels the whole attempt before backups or music/NFO publication. Retry remains available from the main dialog. During scanning and publication, **Close** retains existing cooperative cancellation. Cover choices apply to that attempt only; no implicit preferences are saved for future operations.
 
 Partial selection embeds images only in target songs. Unselected tracks in the same folder are not written. NFO album aggregation still queries necessary tracks without expanding the music selection.
 

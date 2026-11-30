@@ -33,7 +33,7 @@ def batch(setup_tags, tmp_path, *, separate=False):
 
 
 @pytest.mark.parametrize("separate", [False, True])
-def test_success_removes_whole_backup_roots_after_every_catalogue_confirmation(
+def test_success_removes_whole_backup_roots_after_every_catalog_confirmation(
     setup_tags, tmp_path, monkeypatch, separate
 ):
     sources, entries, preview = batch(setup_tags, tmp_path, separate=separate)
@@ -71,7 +71,7 @@ def test_success_removes_whole_backup_roots_after_every_catalogue_confirmation(
     report = WriteTagWrites(catalog, codec, files).execute(
         preview, tuple(entry.file_id for entry in entries)
     )
-    assert not report.fatal_error and not report.cancelled
+    assert not report.fatal_error and not report.canceled
     assert [item.state for item in report.results] == ["confirmed", "confirmed"]
     assert all(item.backup_path is None for item in report.results)
     assert set(removed) == roots and len(removed) == len(roots)

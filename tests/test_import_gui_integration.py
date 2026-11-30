@@ -271,7 +271,7 @@ def test_cancel_or_close_remains_responsive_and_keeps_committed_files(qt_app, tm
         assert not gate.release.is_set()
         gate.release.set()
         wait_until(qt_app, lambda: bool(reports))
-        assert reports[0].state == "cancelled"
+        assert reports[0].state == "canceled"
         assert (reports[0].created, reports[0].failed, reports[0].pending) == (1, 0, 1)
         if closing:
             wait_until(qt_app, lambda: closed.count() == 1)
@@ -332,14 +332,14 @@ def test_dispose_window_defers_deletion_until_import_worker_finishes(qt_app, tmp
         importer=ImportCatalog(FileSystemAudioScanner(), gate, SqliteImportTargetFactory()),
     )
     destroyed = QSignalSpy(window.destroyed)
-    controller.start_import(ImportRequest(music, tmp_path / "cancelled.tfo", "create"))
+    controller.start_import(ImportRequest(music, tmp_path / "canceled.tfo", "create"))
     wait_until(qt_app, gate.started.is_set)
     dispose_window(window)
     qt_app.processEvents()
     assert destroyed.count() == 0
     gate.release.set()
     wait_until(qt_app, lambda: destroyed.count() == 1)
-    assert not (tmp_path / "cancelled.tfo").exists()
+    assert not (tmp_path / "canceled.tfo").exists()
 
 
 def test_import_waits_for_previous_detail_and_closes_reader(qt_app, tmp_path):
@@ -443,7 +443,7 @@ def test_application_quit_defers_until_a_timer_can_release_the_import_worker(tmp
         QTimer.singleShot(5000, watchdog)
         exit_code = app.exec()
         assert exit_code == 0 and release.is_set()
-        assert reports and reports[0].state == 'cancelled' and reports[0].saved == 1
+        assert reports and reports[0].state == 'canceled' and reports[0].saved == 1
         assert controller._closed and not controller._pool.activeThreadCount()
         controller.shutdown()
         app.close_guard = None

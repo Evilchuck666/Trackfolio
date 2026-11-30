@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from trackfolio.infrastructure import database as db
 
 
-def catalogue(tmp_path):
+def catalog(tmp_path):
     path = tmp_path / "catálogo % portable.tfo"
     db.migrate_database(path)
     return db.create_engine(path)
@@ -260,7 +260,7 @@ def test_existing_migration_target_disappearing_is_not_recreated(tmp_path, monke
 
 
 def test_missing_tags_remain_null_in_readable_view(tmp_path):
-    engine = catalogue(tmp_path)
+    engine = catalog(tmp_path)
     try:
         with engine.begin() as connection:
             connection.execute(db.libraries.insert(), {"id": 1, "root_path": "/library"})
@@ -305,7 +305,7 @@ def test_missing_tags_remain_null_in_readable_view(tmp_path):
 
 
 def test_view_preserves_order_without_join_fanout_or_blob_column(tmp_path):
-    engine = catalogue(tmp_path)
+    engine = catalog(tmp_path)
     try:
         with engine.begin() as connection:
             connection.execute(db.libraries.insert(), {"id": 1, "root_path": "file:///library"})
@@ -363,7 +363,7 @@ def test_view_preserves_order_without_join_fanout_or_blob_column(tmp_path):
     [("track_number", 0), ("track_total", -1), ("disc_number", "text"), ("disc_total", 0)],
 )
 def test_positive_integer_constraints_reject_invalid_track_values(tmp_path, column, value):
-    engine = catalogue(tmp_path)
+    engine = catalog(tmp_path)
     try:
         with pytest.raises(IntegrityError), engine.begin() as connection:
             connection.execute(db.tracks.insert(), {column: value})
@@ -372,7 +372,7 @@ def test_positive_integer_constraints_reject_invalid_track_values(tmp_path, colu
 
 
 def test_foreign_keys_on_every_connection_and_transactions_roll_back(tmp_path):
-    engine = catalogue(tmp_path)
+    engine = catalog(tmp_path)
     try:
         with engine.connect() as first, engine.connect() as second:
             assert first.exec_driver_sql("PRAGMA foreign_keys").scalar_one() == 1
@@ -395,7 +395,7 @@ def test_foreign_keys_on_every_connection_and_transactions_roll_back(tmp_path):
 
 
 def test_cover_with_unknown_source_is_rejected(tmp_path):
-    engine = catalogue(tmp_path)
+    engine = catalog(tmp_path)
     try:
         with engine.begin() as connection:
             connection.execute(db.libraries.insert(), {"id": 1, "root_path": "/library"})

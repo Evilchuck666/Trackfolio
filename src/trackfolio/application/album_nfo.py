@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Protocol
 from trackfolio.application.tag_write_errors import (
     TagJournalError,
     TagPublishedError,
-    TagWriteCancelled,
+    TagWriteCanceled,
     TagWriteConflict,
 )
 from trackfolio.domain.tag_write import (
@@ -69,7 +69,7 @@ class AlbumNfoWrites:
     def prepare(
         self,
         preview: TagWritePreview,
-        cancelled: Callable[[], bool],
+        canceled: Callable[[], bool],
         progress: Callable[[TagWriteProgress], None],
     ) -> tuple[AlbumNfoItem, ...]:
         groups: dict[Path, list[int]] = {}
@@ -79,15 +79,15 @@ class AlbumNfoWrites:
                 snapshot = audio.snapshot
                 root = snapshot.library_root
                 # Root aliases are allowed by audio writes (e.g. /var on macOS).
-                # Keep the imported spelling for catalogue queries, but use the
+                # Keep the imported spelling for catalog queries, but use the
                 # physical root for all sidecar filesystem operations.
                 path = (root.resolve() / snapshot.relative_path).parent / "album.nfo"
                 groups.setdefault(path, []).append(audio.file_id)
                 roots.setdefault(path, set()).add(root)
         items = []
         for index, (path, file_ids) in enumerate(sorted(groups.items())):
-            if cancelled():
-                raise TagWriteCancelled("NFO preparation cancelled.")
+            if canceled():
+                raise TagWriteCanceled("NFO preparation canceled.")
             item = AlbumNfoItem(path, sorted(roots[path])[0], tuple(file_ids))
             progress(TagWriteProgress("nfo_reading", index, len(groups), path))
             try:
@@ -102,7 +102,7 @@ class AlbumNfoWrites:
                 resolved = self.files.resolve_target(item.library_root, path)
                 if resolved != path:
                     raise TagWriteConflict("The NFO path changed during resolution.")
-                fingerprint = self.files.fingerprint(path, cancelled)
+                fingerprint = self.files.fingerprint(path, canceled)
                 tracks = self.catalog.album_tracks(
                     preview.request.database_path, item.library_root, path.parent
                 )
@@ -126,9 +126,9 @@ class AlbumNfoWrites:
                     values = replace(values, thumb=next(iter(covers)))
                 item = replace(item, values=values)
                 changed = self.codec.plan(path, values)
-                self.check(preview, item, cancelled)
+                self.check(preview, item, canceled)
                 items.append(replace(item, state="ready" if changed else "unchanged"))
-            except TagWriteCancelled:
+            except TagWriteCanceled:
                 raise
             except Exception as exc:
                 items.append(
@@ -141,7 +141,7 @@ class AlbumNfoWrites:
         return tuple(items)
 
     def check(
-        self, preview: TagWritePreview, item: AlbumNfoItem, cancelled: Callable[[], bool]
+        self, preview: TagWritePreview, item: AlbumNfoItem, canceled: Callable[[], bool]
     ) -> None:
         try:
             identity = self.files.identity(preview.request.database_path)
@@ -157,7 +157,7 @@ class AlbumNfoWrites:
             return
         try:
             self.files.resolve_target(item.library_root, item.path)
-            current = self.files.fingerprint(item.path, cancelled)
+            current = self.files.fingerprint(item.path, canceled)
         except FileNotFoundError as exc:
             raise TagWriteConflict("The NFO disappeared after write preparation.") from exc
         if current != item.fingerprint:
@@ -169,15 +169,15 @@ class AlbumNfoWrites:
             raise TagWriteConflict("The album data changed after NFO preparation.")
 
     def unchanged_results(
-        self, preview: TagWritePreview, cancelled: Callable[[], bool]
+        self, preview: TagWritePreview, canceled: Callable[[], bool]
     ) -> tuple[AlbumNfoResult, ...]:
         """Revalidate an operation with no writes, without creating a journal or writer."""
         results = []
         for item in preview.nfo_items:
             try:
-                if cancelled():
-                    raise TagWriteCancelled("NFO check cancelled.")
-                self.check(preview, item, cancelled)
+                if canceled():
+                    raise TagWriteCanceled("NFO check canceled.")
+                self.check(preview, item, canceled)
                 assert item.state in ("absent", "unchanged")
                 results.append(AlbumNfoResult(item.path, item.state))
             except Exception as exc:
@@ -185,7 +185,7 @@ class AlbumNfoWrites:
                     AlbumNfoResult(
                         item.path,
                         "pending"
-                        if isinstance(exc, TagWriteCancelled)
+                        if isinstance(exc, TagWriteCanceled)
                         else "conflict"
                         if isinstance(exc, TagWriteConflict)
                         else "failed",
@@ -199,7 +199,7 @@ class AlbumNfoWrites:
         preview: TagWritePreview,
         audio_results: tuple[TagWriteResult, ...],
         journal: TagJournal,
-        cancelled: Callable[[], bool],
+        canceled: Callable[[], bool],
         progress: Callable[[TagWriteProgress], None],
         fatal: str | None,
     ) -> tuple[tuple[AlbumNfoResult, ...], str | None]:
@@ -216,7 +216,7 @@ class AlbumNfoWrites:
                 )
                 continue
             if (
-                cancelled()
+                canceled()
                 or fatal
                 or any(
                     audio.get(file_id) not in ("confirmed", "unchanged")
@@ -235,27 +235,27 @@ class AlbumNfoWrites:
             backed_up = published = False
             progress(TagWriteProgress("nfo_writing", index, len(preview.nfo_items), item.path))
             try:
-                self.check(preview, item, cancelled)
+                self.check(preview, item, canceled)
                 if item.state in ("absent", "unchanged"):
                     journal.record_nfo(item, item.state)
                     results.append(AlbumNfoResult(item.path, item.state))
                     continue
                 assert item.values is not None
-                self.files.backup(item, backup, cancelled)
+                self.files.backup(item, backup, canceled)
                 backed_up = True
                 journal.record_nfo(item, "backup_verified")
-                self.files.temporary(backup, temporary, cancelled)
+                self.files.temporary(backup, temporary, canceled)
                 self.codec.write_verified(backup, temporary, item.values)
-                after = self.files.fingerprint(temporary, cancelled)
+                after = self.files.fingerprint(temporary, canceled)
                 journal.record_nfo(
                     item,
                     "temporary_verified",
                     after_hash=after.sha256,
                     temporary_identity=(after.device, after.inode),
                 )
-                if cancelled():
-                    raise TagWriteCancelled("Cancelled before publishing the NFO.")
-                self.check(preview, item, cancelled)
+                if canceled():
+                    raise TagWriteCanceled("Canceled before publishing the NFO.")
+                self.check(preview, item, canceled)
                 journal.record_nfo(item, "publishing", after_hash=after.sha256)
                 self.files.publish(item, temporary)
                 published = True
@@ -271,7 +271,7 @@ class AlbumNfoWrites:
                 result = AlbumNfoResult(
                     item.path,
                     "pending"
-                    if isinstance(exc, TagWriteCancelled)
+                    if isinstance(exc, TagWriteCanceled)
                     else "conflict"
                     if isinstance(exc, TagWriteConflict)
                     else "failed",
@@ -303,7 +303,7 @@ def review_nfos(
     preview: TagWritePreview,
     journal: TagJournal,
     files: TagFiles,
-    cancelled: Callable[[], bool],
+    canceled: Callable[[], bool],
     reconcile: bool,
 ) -> tuple[AlbumNfoResult, ...]:
     results = []
@@ -312,14 +312,14 @@ def review_nfos(
         available = backup if backup.is_file() else None
         published = False
         try:
-            if cancelled():
-                raise TagWriteCancelled("NFO review cancelled.")
+            if canceled():
+                raise TagWriteCanceled("NFO review canceled.")
             state = journal.nfo_state(item)
             if item.state == "absent" and not item.path.exists() and not item.path.is_symlink():
                 results.append(AlbumNfoResult(item.path, "absent"))
                 continue
             files.resolve_target(item.library_root, item.path)
-            current = files.fingerprint(item.path, cancelled)
+            current = files.fingerprint(item.path, canceled)
             if state.after_hash and current.sha256 == state.after_hash:
                 published = True
                 if reconcile:
@@ -351,7 +351,7 @@ def review_nfos(
             results.append(
                 AlbumNfoResult(
                     item.path,
-                    "pending" if isinstance(exc, TagWriteCancelled) else "conflict",
+                    "pending" if isinstance(exc, TagWriteCanceled) else "conflict",
                     str(exc),
                     available,
                     published,

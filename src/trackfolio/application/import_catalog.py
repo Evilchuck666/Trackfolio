@@ -17,7 +17,7 @@ from trackfolio.domain.metadata import TrackMetadata
 
 ImportMode = Literal["create", "update"]
 ImportPhase = Literal["preparing", "scanning", "importing", "finalizing"]
-ImportState = Literal["completed", "cancelled", "failed"]
+ImportState = Literal["completed", "canceled", "failed"]
 IssueStage = Literal["scan", "read", "write", "cleanup"]
 
 
@@ -115,7 +115,7 @@ class AudioScanner(Protocol):
     def scan(
         self,
         root: Path,
-        is_cancelled: Callable[[], bool],
+        is_canceled: Callable[[], bool],
         on_discovered: Callable[[int], None],
     ) -> ScanResult: ...
 
@@ -152,7 +152,7 @@ class ImportCatalog:
     def execute(
         self,
         request: ImportRequest,
-        is_cancelled: Callable[[], bool] = lambda: False,
+        is_canceled: Callable[[], bool] = lambda: False,
         on_progress: Callable[[ImportProgress], None] = lambda _: None,
     ) -> ImportReport:
         """Import in individual transactions and always return confirmed progress."""
@@ -176,32 +176,32 @@ class ImportCatalog:
 
         try:
             progress("preparing")
-            if is_cancelled():
-                state = "cancelled"
+            if is_canceled():
+                state = "canceled"
             else:
                 root = validate_library_root(request.library_root)
                 database_path = self.factory.validate(database_path, request.mode)
-                if is_cancelled():
-                    state = "cancelled"
+                if is_canceled():
+                    state = "canceled"
                 else:
                     progress("scanning")
-                    scan = self.scanner.scan(root, is_cancelled, found)
+                    scan = self.scanner.scan(root, is_canceled, found)
                     issues.extend(scan.issues)
                     discovered = len(scan.sources)
-                    if not scan.completed or is_cancelled():
-                        state = "cancelled"
+                    if not scan.completed or is_canceled():
+                        state = "canceled"
                     else:
                         total = discovered
                         progress("importing")
                         for source in scan.sources:
-                            if is_cancelled():
-                                state = "cancelled"
+                            if is_canceled():
+                                state = "canceled"
                                 break
                             progress("importing", source.path)
                             try:
                                 path, relative_path = prepare_audio_source(source.path, root)
-                                if is_cancelled():
-                                    state = "cancelled"
+                                if is_canceled():
+                                    state = "canceled"
                                     break
                                 metadata = self.reader(path)
                             except (OSError, ValueError, MetadataReadError) as exc:
@@ -209,13 +209,13 @@ class ImportCatalog:
                                 issues.append(ImportIssue(source.path, "read", str(exc)))
                                 progress("importing", source.path)
                                 continue
-                            if is_cancelled():
-                                state = "cancelled"
+                            if is_canceled():
+                                state = "canceled"
                                 break
                             if target is None:
                                 target = self.factory.open(database_path, request.mode)
-                            if is_cancelled():
-                                state = "cancelled"
+                            if is_canceled():
+                                state = "canceled"
                                 break
                             try:
                                 outcome = target.write(metadata, root, relative_path)

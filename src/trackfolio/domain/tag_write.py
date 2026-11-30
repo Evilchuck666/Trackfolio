@@ -1,4 +1,4 @@
-"""Immutable intentions and results for writing saved catalogue values to audio."""
+"""Immutable intentions and results for writing saved catalog values to audio."""
 
 from __future__ import annotations
 
@@ -223,7 +223,7 @@ class TagWriteReport:
     operation_id: str
     results: tuple[TagWriteResult, ...]
     journal_path: Path | None = None
-    cancelled: bool = False
+    canceled: bool = False
     fatal_error: str | None = None
     nfo_results: tuple[AlbumNfoResult, ...] = ()
 

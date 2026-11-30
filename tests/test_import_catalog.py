@@ -34,13 +34,13 @@ class FakeScanner:
         self.error = None
         self.after_discovered = lambda: None
 
-    def scan(self, root, is_cancelled, on_discovered):
+    def scan(self, root, is_canceled, on_discovered):
         self.calls.append(root)
         if self.error:
             raise self.error
         found = []
         for source in self.sources:
-            if is_cancelled():
+            if is_canceled():
                 return ScanResult(tuple(found), self.issues, False)
             found.append(source)
             on_discovered(len(found))
@@ -181,10 +181,10 @@ def test_empty_or_unreadable_library_never_creates_catalog(tmp_path, filenames):
 def test_initial_cancellation_skips_validation_and_scan(tmp_path):
     request, scanner, target, factory = setup_import(tmp_path)
     report = ImportCatalog(scanner, lambda _: pytest.fail("reader"), factory).execute(
-        request, is_cancelled=lambda: True
+        request, is_canceled=lambda: True
     )
     assert (report.state, report.total, report.pending, report.processed) == (
-        "cancelled",
+        "canceled",
         None,
         None,
         0,
@@ -192,20 +192,20 @@ def test_initial_cancellation_skips_validation_and_scan(tmp_path):
     assert factory.validations == scanner.calls == target.events == []
 
 
-def test_cancelled_scan_keeps_discovered_count_and_unknown_total(tmp_path):
+def test_canceled_scan_keeps_discovered_count_and_unknown_total(tmp_path):
     request, scanner, target, factory = setup_import(tmp_path)
-    cancelled = False
+    canceled = False
 
     def cancel():
-        nonlocal cancelled
-        cancelled = True
+        nonlocal canceled
+        canceled = True
 
     scanner.after_discovered = cancel
     report = ImportCatalog(scanner, lambda _: pytest.fail("reader"), factory).execute(
-        request, is_cancelled=lambda: cancelled
+        request, is_canceled=lambda: canceled
     )
     assert (report.state, report.discovered, report.total, report.pending) == (
-        "cancelled",
+        "canceled",
         1,
         None,
         None,
@@ -218,7 +218,7 @@ def test_scan_incompletion_does_not_import_partial_candidates(tmp_path):
     scanner.completed = False
     report = ImportCatalog(scanner, lambda _: pytest.fail("reader"), factory).execute(request)
     assert (report.state, report.discovered, report.total, report.saved) == (
-        "cancelled",
+        "canceled",
         2,
         None,
         0,
@@ -228,63 +228,63 @@ def test_scan_incompletion_does_not_import_partial_candidates(tmp_path):
 
 def test_cancel_after_read_does_not_open_destination(tmp_path):
     request, scanner, target, factory = setup_import(tmp_path)
-    cancelled = False
+    canceled = False
 
     def read(_):
-        nonlocal cancelled
-        cancelled = True
+        nonlocal canceled
+        canceled = True
         return TrackMetadata()
 
-    report = ImportCatalog(scanner, read, factory).execute(request, lambda: cancelled)
-    assert (report.state, report.processed, report.pending) == ("cancelled", 0, 2)
+    report = ImportCatalog(scanner, read, factory).execute(request, lambda: canceled)
+    assert (report.state, report.processed, report.pending) == ("canceled", 0, 2)
     assert factory.openings == target.events == []
 
 
 def test_cancel_from_current_file_progress_is_observed_before_read(tmp_path):
     request, scanner, target, factory = setup_import(tmp_path)
-    cancelled = False
+    canceled = False
 
     def progress(event):
-        nonlocal cancelled
+        nonlocal canceled
         if event.current_path is not None:
-            cancelled = True
+            canceled = True
 
     report = ImportCatalog(scanner, lambda _: pytest.fail("reader"), factory).execute(
-        request, lambda: cancelled, progress
+        request, lambda: canceled, progress
     )
-    assert (report.state, report.saved, report.pending) == ("cancelled", 0, 2)
+    assert (report.state, report.saved, report.pending) == ("canceled", 0, 2)
     assert factory.openings == target.events == []
 
 
 def test_cancel_after_open_closes_and_discards_only_empty_target(tmp_path):
     request, scanner, target, factory = setup_import(tmp_path)
-    cancelled = False
+    canceled = False
 
     def cancel():
-        nonlocal cancelled
-        cancelled = True
+        nonlocal canceled
+        canceled = True
 
     factory.after_open = cancel
     report = ImportCatalog(scanner, lambda _: TrackMetadata(), factory).execute(
-        request, lambda: cancelled
+        request, lambda: canceled
     )
-    assert (report.state, report.saved, report.pending) == ("cancelled", 0, 2)
+    assert (report.state, report.saved, report.pending) == ("canceled", 0, 2)
     assert target.events == ["close", "discard"]
 
 
 def test_cancel_after_commit_preserves_partial_result_and_closes_target(tmp_path):
     request, scanner, target, factory = setup_import(tmp_path)
-    cancelled = False
+    canceled = False
 
     def cancel():
-        nonlocal cancelled
-        cancelled = True
+        nonlocal canceled
+        canceled = True
 
     target.after_write = cancel
     report = ImportCatalog(scanner, lambda _: TrackMetadata(), factory).execute(
-        request, lambda: cancelled
+        request, lambda: canceled
     )
-    assert (report.state, report.created, report.failed, report.pending) == ("cancelled", 1, 0, 1)
+    assert (report.state, report.created, report.failed, report.pending) == ("canceled", 1, 0, 1)
     assert target.events == ["write", "close"]
 
 
@@ -353,18 +353,18 @@ def test_write_failure_stops_batch_counts_failed_and_preserves_commits(tmp_path,
 
 def test_cleanup_failure_is_reported_without_losing_cancellation_or_counts(tmp_path):
     request, scanner, target, factory = setup_import(tmp_path)
-    cancelled = False
+    canceled = False
 
     def cancel():
-        nonlocal cancelled
-        cancelled = True
+        nonlocal canceled
+        canceled = True
 
     factory.after_open = cancel
     target.discard_error = ImportTargetError("The empty catalog remains")
     report = ImportCatalog(scanner, lambda _: TrackMetadata(), factory).execute(
-        request, lambda: cancelled
+        request, lambda: canceled
     )
-    assert (report.state, report.saved, report.failed, report.pending) == ("cancelled", 0, 0, 2)
+    assert (report.state, report.saved, report.failed, report.pending) == ("canceled", 0, 0, 2)
     assert report.issues == (
         ImportIssue(request.database_path, "cleanup", "The empty catalog remains"),
     )

@@ -6,7 +6,7 @@ from contextlib import closing
 import pytest
 from alembic import command
 from sqlalchemy import select, update
-from test_catalog_edit import catalogue as catalogue  # noqa: F401
+from test_catalog_edit import catalog as catalog  # noqa: F401
 from test_catalog_edit import edit, editable, patch, share_track
 from test_tag_write import prepare_change
 from test_tag_write import setup_tags as setup_tags  # noqa: F401
@@ -109,8 +109,8 @@ def test_current_revision_without_the_column_is_rejected(catalog_002):
         engine.dispose()
 
 
-def test_edit_marks_song_and_reimport_and_shared_copy_keep_it(catalogue, tmp_path):  # noqa: F811
-    path, repository = catalogue
+def test_edit_marks_song_and_reimport_and_shared_copy_keep_it(catalog, tmp_path):  # noqa: F811
+    path, repository = catalog
     item = repository.save(TrackMetadata(title="Song", audio_format="flac"), tmp_path, "a.flac")
     edit(path, item.file_id, instrumental=True)
     (summary,) = repository.list_summaries()
@@ -128,8 +128,8 @@ def test_edit_marks_song_and_reimport_and_shared_copy_keep_it(catalogue, tmp_pat
     assert repository.get(sibling).instrumental is True
 
 
-def test_batch_edit_marks_every_selected_song(catalogue, tmp_path):  # noqa: F811
-    path, repository = catalogue
+def test_batch_edit_marks_every_selected_song(catalog, tmp_path):  # noqa: F811
+    path, repository = catalog
     ids = [
         repository.save(TrackMetadata(title=name, audio_format="flac"), tmp_path, name).file_id
         for name in ("a.flac", "b.flac", "c.flac")
@@ -148,8 +148,8 @@ def test_non_boolean_values_are_rejected(value):
     assert info.value.errors[0].field == "instrumental"
 
 
-def test_external_change_to_the_mark_invalidates_the_draft(catalogue, tmp_path):  # noqa: F811
-    path, repository = catalogue
+def test_external_change_to_the_mark_invalidates_the_draft(catalog, tmp_path):  # noqa: F811
+    path, repository = catalog
     item = repository.save(TrackMetadata(title="Song", audio_format="flac"), tmp_path, "a.flac")
     original = editable(path, item.file_id)
     with repository.engine.begin() as connection:
