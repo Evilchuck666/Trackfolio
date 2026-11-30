@@ -1,17 +1,17 @@
 # 🎵 Trackfolio
 
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20GNU%2FLinux%20%7C%20macOS-blue)
+![Platform](https://img.shields.io/badge/platform-GNU%2FLinux%20%7C%20Windows%20%7C%20macOS-blue)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 ![PySide6](https://img.shields.io/badge/PySide6-6.11.2-blue)
 [![License](https://img.shields.io/badge/license-GPLv3-green)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Evilchuck666/Trackfolio?label=download&sort=semver)](https://github.com/Evilchuck666/Trackfolio/releases/latest)
 [![Build and tests](https://github.com/Evilchuck666/Trackfolio/actions/workflows/release.yaml/badge.svg?branch=main)](https://github.com/Evilchuck666/Trackfolio/actions/workflows/release.yaml)
 
-**Your music, its metadata, and the stories behind each album.**
+**Give your music its details back.**
 
 Trackfolio is a desktop application for organizing the metadata of your FLAC
 and MP3 collection. Browse artists, albums and songs, correct their details,
-and write the changes back to your music on Windows, GNU/Linux or macOS.
+and write the changes back to your music on GNU/Linux, Windows or macOS.
 
 🌐 **Website:** https://evilchuck666.github.io/Trackfolio/
 
@@ -56,7 +56,7 @@ to the files when you are ready.
 - Embeds local JPG/PNG covers, with a preview and a choice when several exist.
 - Updates existing `album.nfo` files when writing tags.
 - Shows write progress and reports, with backups retained if an operation fails
-  or is cancelled.
+  or is canceled.
 
 ## 📥 Download
 
@@ -67,10 +67,10 @@ to the files when you are ready.
 | macOS Intel | [Download](https://github.com/Evilchuck666/Trackfolio/releases/latest/download/Trackfolio-macos-x64.zip) |
 | macOS Apple Silicon | [Download](https://github.com/Evilchuck666/Trackfolio/releases/latest/download/Trackfolio-macos-arm64.zip) |
 
-[Release notes](https://github.com/Evilchuck666/Trackfolio/releases/latest)
+[Release notes](https://github.com/Evilchuck666/Trackfolio/releases/latest) · [SHA256SUMS.txt](https://github.com/Evilchuck666/Trackfolio/releases/latest/download/SHA256SUMS.txt)
 
 Extract the package and open **Trackfolio**. Standalone builds include Python
-and Qt, so you do not need to install them. Linux supports X11 and Wayland and
+and Qt, so you do not need to install them. GNU/Linux supports X11 and Wayland and
 still needs compatible system libraries. Packages are unsigned; macOS builds
 are native executables rather than `.app` bundles.
 
@@ -101,7 +101,7 @@ git clone https://github.com/Evilchuck666/Trackfolio.git
 cd Trackfolio
 ```
 
-**Linux and macOS:**
+**GNU/Linux and macOS:**
 
 ```sh
 bash setup.sh --skip-editor
