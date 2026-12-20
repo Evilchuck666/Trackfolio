@@ -37,6 +37,17 @@ native build requirements and system-library compatibility limits.
 Arch Linux packaging and the optional AUR publishing workflow are described in
 [AUR publishing](docs/aur-publishing.md), including the required manual SSH setup.
 
+The install scripts served by the project page, `site/install.sh` (GNU/Linux and
+macOS) and `site/install.ps1` (Windows), install the AUR package on Arch Linux and
+derivatives, and the release executable on macOS (as `~/Applications/Trackfolio.app`)
+and Windows (in `%LOCALAPPDATA%\Programs\Trackfolio`, with Start menu and desktop
+shortcuts). Trackfolio is not on PyPI, so on other GNU/Linux distributions they build
+it with uv from the release's source archive, with the `gui` extra. The app bundle
+and the Windows shortcuts use `packaging/icons/trackfolio.png` and `trackfolio.ico`,
+rendered from `src/trackfolio/resources/icons/app.svg`. See
+[Quick install](README.md#-quick-install); `.github/workflows/installers.yaml` tests
+them on every platform.
+
 ## Intended compatibility
 
 The GUI uses Fusion, a palette, packaged fonts and icons, and custom window controls. Scaling and rasterization may vary by screen. If a Wayland compositor rejects moving or resizing the window, its native frame is enabled to preserve those operations.

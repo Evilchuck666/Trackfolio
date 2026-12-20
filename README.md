@@ -60,6 +60,42 @@ to the files when you are ready.
 
 ## 📥 Download
 
+### ⚡ Quick install
+
+One command installs the latest Trackfolio and adds it to your application menu.
+
+**GNU/Linux and macOS**, in a terminal:
+
+```bash
+curl -fsSL https://evilchuck666.github.io/Trackfolio/install.sh | sh
+# or: wget -qO- https://evilchuck666.github.io/Trackfolio/install.sh | sh
+```
+
+**Windows**, in PowerShell:
+
+```powershell
+irm https://evilchuck666.github.io/Trackfolio/install.ps1 | iex
+```
+
+What the scripts install:
+
+- **Arch Linux and derivatives:** the `trackfolio-bin` AUR package, with your
+  AUR helper (paru, yay, pikaur or trizen) or with `makepkg`.
+- **Other GNU/Linux distributions:** Trackfolio built from the release's source
+  with [uv](https://docs.astral.sh/uv/), which also provides Python 3.13, plus a
+  menu entry. If a system library that Qt needs is missing, the script tells you
+  how to install it.
+- **macOS:** `Trackfolio.app` in your `Applications` folder, for Intel or Apple
+  Silicon.
+- **Windows:** `Trackfolio.exe` in `%LOCALAPPDATA%\Programs\Trackfolio`, with
+  shortcuts in the Start menu and on the desktop.
+
+Run the command again to update. You can read
+[install.sh](site/install.sh) and [install.ps1](site/install.ps1) before
+running them.
+
+### 📦 Manual download
+
 | Platform | Latest stable release |
 | --- | --- |
 | GNU/Linux x64 | [Download](https://github.com/Evilchuck666/Trackfolio/releases/latest/download/Trackfolio-linux-x64.tar.gz) |
@@ -80,8 +116,10 @@ Arch Linux packaging is covered in the [AUR guide](docs/aur-publishing.md).
 
 ## 🚀 Getting started
 
-1. Open **Trackfolio** (`Trackfolio.exe` on Windows), or start it from source
-   using the commands below.
+1. Open **Trackfolio** from your application menu, Launchpad or Start menu if
+   you used the [quick install](#-quick-install) command. Otherwise, extract the
+   package and open **Trackfolio** (`Trackfolio.exe` on Windows), or start it
+   from source using the commands below.
 2. Click **Import music…**, choose your music folder and create a catalog.
    Use **Open catalog…** if you already have a `.tfo` file.
 3. Browse **Artists**, **Albums** or **Songs** and select what you want to edit.

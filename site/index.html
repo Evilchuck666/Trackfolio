@@ -29,7 +29,17 @@
 <section id="overview" class="features" aria-label="What you can do"><article><span class="feature-number">01</span><h3>A catalog of your own</h3><p>Import music into a local .tfo catalog and review details even with the music drive disconnected.</p></article>
 <article><span class="feature-number">02</span><h3>Edit across an album</h3><p>Update titles, artists, dates, genres, lyrics and artwork, individually or in groups.</p></article>
 <article><span class="feature-number">03</span><h3>Write when you&#x27;re ready</h3><p>Save edits in the catalog first, then review and write tags to accessible music files.</p></article></section>
-<section id="start" class="start" aria-labelledby="start-title"><div><p class="eyebrow">Get started</p><h2 id="start-title">Bring your library into focus</h2><p>Download and extract the package for your system, then run Trackfolio. No Python installation needed. Import a music folder, save your corrections, and use Write tags when you want to update the audio files.</p>
+<section id="start" class="start" aria-labelledby="start-title"><div><p class="eyebrow">Get started</p><h2 id="start-title">Bring your library into focus</h2><p>Install Trackfolio with one command, or download and extract the package for your system, then run Trackfolio. Import a music folder, save your corrections, and use Write tags when you want to update the audio files.</p>
+<div class="quick-install"><h3>Quick install</h3>
+<p class="install-label">GNU/Linux &amp; macOS</p>
+<pre><code>curl -fsSL https://evilchuck666.github.io/Trackfolio/install.sh | sh
+# or
+wget -qO- https://evilchuck666.github.io/Trackfolio/install.sh | sh</code></pre>
+<p class="install-label">Windows (PowerShell)</p>
+<pre><code>irm https://evilchuck666.github.io/Trackfolio/install.ps1 | iex</code></pre>
+<p class="install-note">Arch Linux and derivatives get the <code>trackfolio-bin</code> AUR package, other GNU/Linux systems Trackfolio built from source with uv, and macOS and Windows the release executable, checked against its SHA-256 checksum. Either way you end up with a shortcut to Trackfolio. Read <a href="https://github.com/Evilchuck666/Trackfolio/blob/main/site/install.sh">install.sh</a> or <a href="https://github.com/Evilchuck666/Trackfolio/blob/main/site/install.ps1">install.ps1</a> first if you like.</p></div>
+<h3 class="manual-title">Or download it yourself</h3>
+<p class="manual-note">The packages include Python and Qt, so you don't need to install them.</p>
 <ul class="downloads" aria-label="Download Trackfolio for your system">
 <li><a class="button secondary" href="https://github.com/Evilchuck666/Trackfolio/releases/latest/download/Trackfolio-linux-x64.tar.gz"><span class="download-label"><svg class="os-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 9C6 11 5 14 5 17c0 3 3 4 7 4s7-1 7-4c0-3-1-6-3-8V6a4 4 0 0 0-8 0z" fill="currentColor"/><ellipse cx="12" cy="15" rx="4" ry="5" fill="var(--bg)"/><ellipse cx="10.5" cy="6.5" rx="1" ry="1.5" fill="var(--bg)"/><ellipse cx="13.5" cy="6.5" rx="1" ry="1.5" fill="var(--bg)"/><path d="m9 9 3-2 3 2-3 2zM3 20l4-2 3 4H3zm18 0-4-2-3 4h7z" fill="currentColor"/></svg><span>GNU/Linux x64<small>.tar.gz</small></span></span><span aria-hidden="true">↓</span></a></li>
 <li><a class="button secondary" href="https://github.com/Evilchuck666/Trackfolio/releases/latest/download/Trackfolio-windows-x64.zip"><span class="download-label"><svg class="os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 5 9-1.3v7.5H2zm10-1.5L22 2v9.2H12zM2 12.5h9V20l-9-1.3zm10 0h10V22l-10-1.5z"/></svg><span>Windows x64<small>.zip</small></span></span><span aria-hidden="true">↓</span></a></li>
